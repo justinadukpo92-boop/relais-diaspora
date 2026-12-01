@@ -1,0 +1,44 @@
+@startuml mission-state
+title Relais Diaspora - Machine à états de la Mission
+
+skinparam monochrome true
+
+state "PUBLIÉE\n(En attente d'offres)" as PUBLIEE
+state "ATTRIBUÉE\n(Offre acceptée)" as ATTRIBUEE
+state "EN COURS\n(Intervenant au travail)" as EN_COURS
+state "PREUVE DÉPOSÉE\n(Photo + Note)" as PREUVE
+state "EN ROUTE\n(Vers le client)" as EN_ROUTE
+state "LIVRÉE\n(Remise physique)" as LIVREE
+state "CONFIRMÉE\n(Code OTP validé)" as CONFIRMEE
+state "ANNULÉE" as ANNULEE
+
+[*] --> PUBLIEE : Client publie la demande
+PUBLIEE --> ATTRIBUEE : Client accepte une offre
+
+ATTRIBUEE --> EN_COURS : L'intervenant démarre
+EN_COURS --> PREUVE : L'intervenant dépose une photo
+PREUVE --> EN_ROUTE : L'intervenant part livrer
+EN_ROUTE --> LIVREE : Remise physique effectuée
+
+LIVREE --> CONFIRMEE : Le client saisit le code de remise
+
+PUBLIEE --> ANNULEE : Client annule avant attribution
+ATTRIBUEE --> ANNULEE : Annulation mutuelle
+EN_COURS --> ANNULEE : Litige tranché par le responsable
+
+CONFIRMEE --> [*]
+ANNULEE --> [*]
+
+note right of CONFIRMEE
+  Le paiement est automatiquement
+  débloqué vers l'étape "VERSEMENT ENVOYÉ"
+  (voir diagramme paiement).
+end note
+
+note bottom of ANNULEE
+  Si un paiement était séquestré,
+  un remboursement est déclenché
+  par le responsable.
+end note
+
+@enduml

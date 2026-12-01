@@ -1,0 +1,47 @@
+@startuml payment-state
+title Relais Diaspora - Machine à états du Paiement (Séquestre simulé)
+
+skinparam monochrome true
+
+state "1. INITIÉ" as INITIE
+state "2. ATTENTE FONDS\n(Webhook en attente)" as ATTENTE_FONDS
+state "3. SÉQUESTRÉ\n(Mission peut démarrer)" as SEQUESTRE
+state "4. VERSEMENT ENVOYÉ\n(Client a validé la remise)" as VERSEMENT_ENVOYE
+state "5. ATTENTE CONFIRMATION\n(Intervenant vérifie son compte)" as ATTENTE_CONFIRMATION
+state "6. CLÔTURÉ\n(Reçu généré)" as CLOTURE
+state "LITIGE\n(Traité par le Responsable)" as LITIGE
+state "REMBOURSÉ" as REMBOURSE
+
+[*] --> INITIE : Le client lance le paiement
+
+INITIE --> ATTENTE_FONDS : Simulateur PSP notifié
+ATTENTE_FONDS --> SEQUESTRE : Webhook succès (HMAC vérifié)
+ATTENTE_FONDS --> INITIE : Webhook échec (Rejeu possible)
+
+SEQUESTRE --> VERSEMENT_ENVOYE : Client valide la remise (Code OTP)
+VERSEMENT_ENVOYE --> ATTENTE_CONFIRMATION : En attente du prestataire
+
+ATTENTE_CONFIRMATION --> CLOTURE : Prestataire confirme réception
+ATTENTE_CONFIRMATION --> LITIGE : Délai 72h dépassé ou fonds non reçus
+
+SEQUESTRE --> LITIGE : Contestation client (mission non faite)
+
+LITIGE --> CLOTURE : Décision Responsable : Payer le prestataire
+LITIGE --> REMBOURSE : Décision Responsable : Rembourser le client
+
+CLOTURE --> [*]
+REMBOURSE --> [*]
+
+note right of ATTENTE_CONFIRMATION
+  Règle CDC : Clôture impossible
+  sans confirmation ou décision
+  d'un responsable.
+end note
+
+note bottom of LITIGE
+  Toute décision du responsable
+  est tracée dans audit_logs
+  et le journal immuable.
+end note
+
+@enduml

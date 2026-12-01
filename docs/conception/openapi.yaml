@@ -1,0 +1,554 @@
+openapi: 3.1.0
+
+info:
+  title: Relais Diaspora API
+  version: 1.0.0
+  description: |
+    API PWA Relais Diaspora — commandes, suivi, chat, appels et paiement séquestre simulé.
+    Aucun contact personnel n'est jamais exposé par l'API.
+
+servers:
+  - url: /api/v1
+    description: API v1
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Auth
+  - name: Requests
+  - name: Offers
+  - name: Missions
+  - name: Chat
+  - name: Calls
+  - name: Payments
+  - name: Webhooks
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Créer un compte client ou intervenant
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Compte créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Connexion — envoi OTP simulé
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OTP envoyé (simulé)
+        '401':
+          description: Identifiants invalides
+
+  /auth/verify-otp:
+    post:
+      tags: [Auth]
+      summary: Vérifier l'OTP et obtenir un token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+      responses:
+        '200':
+          description: Token émis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /requests:
+    get:
+      tags: [Requests]
+      summary: Lister les demandes accessibles à l'utilisateur
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Request'
+    post:
+      tags: [Requests]
+      summary: Publier une demande (course, service, maison, construction)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestInput'
+      responses:
+        '201':
+          description: Demande créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /requests/{id}/offers:
+    post:
+      tags: [Offers]
+      summary: Proposer une offre (intervenant)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferInput'
+      responses:
+        '201':
+          description: Offre créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '403':
+          description: Réservé aux intervenants validés
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /missions/{id}/steps:
+    post:
+      tags: [Missions]
+      summary: Déclarer une étape de la mission (avec preuve photo)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissionStepInput'
+      responses:
+        '201':
+          description: Étape enregistrée
+        '409':
+          description: Transition d'état non autorisée
+
+  /missions/{id}/messages:
+    get:
+      tags: [Chat]
+      summary: Historique du chat (filtré côté serveur)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+    post:
+      tags: [Chat]
+      summary: Envoyer un message (analyse anti-contact)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageInput'
+      responses:
+        '201':
+          description: Message filtré et enregistré
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '422':
+          description: Message bloqué (contact détecté)
+
+  /missions/{id}/call-token:
+    post:
+      tags: [Calls]
+      summary: Obtenir un jeton LiveKit (participants uniquement)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Jeton émis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallToken'
+        '403':
+          description: Non participant à la mission
+
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Initier un paiement (séquestre simulé)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+      responses:
+        '201':
+          description: Paiement initié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /payments/{id}/confirm:
+    post:
+      tags: [Payments]
+      summary: Confirmer la remise (client) ou la réception (intervenant)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmInput'
+      responses:
+        '200':
+          description: Confirmation enregistrée
+        '409':
+          description: Transition refusée
+
+  /webhooks/psp:
+    post:
+      tags: [Webhooks]
+      summary: Webhook du simulateur PSP (signature HMAC obligatoire)
+      security: []
+      parameters:
+        - in: header
+          name: X-Signature
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: X-Timestamp
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '202':
+          description: Accepté (idempotent)
+        '401':
+          description: Signature invalide
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    PathId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    ValidationError:
+      description: Erreur de validation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    RegisterRequest:
+      type: object
+      required: [name, email, phone, password, role]
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          pattern: '^\+?[0-9 ]{8,20}$'
+        password:
+          type: string
+          minLength: 8
+        role:
+          type: string
+          enum: [client, intervenant]
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    OtpVerify:
+      type: object
+      required: [email, code]
+      properties:
+        email:
+          type: string
+          format: email
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+
+    TokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [client, intervenant, responsable, admin]
+        status:
+          type: string
+          enum: [pending, active, restricted]
+
+    Request:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [course, service, maison, construction]
+        title:
+          type: string
+        description:
+          type: string
+        budget_xof:
+          type: integer
+          minimum: 0
+        location:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          enum: [published, assigned, cancelled]
+        metadata:
+          type: object
+          additionalProperties: true
+
+    RequestInput:
+      type: object
+      required: [type, title, description, budget_xof, location]
+      properties:
+        type:
+          type: string
+          enum: [course, service, maison, construction]
+        title:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+        budget_xof:
+          type: integer
+          minimum: 0
+        location:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+        metadata:
+          type: object
+          additionalProperties: true
+
+    Offer:
+      type: object
+      properties:
+        id:
+          type: integer
+        request_id:
+          type: integer
+        price_xof:
+          type: integer
+          minimum: 0
+        delay_hours:
+          type: integer
+          minimum: 1
+        message:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+
+    OfferInput:
+      type: object
+      required: [price_xof, delay_hours]
+      properties:
+        price_xof:
+          type: integer
+          minimum: 0
+        delay_hours:
+          type: integer
+          minimum: 1
+        message:
+          type: string
+          nullable: true
+
+    MissionStepInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [in_progress, proof_deposited, in_route, delivered]
+        note:
+          type: string
+          nullable: true
+        photo:
+          type: string
+          format: binary
+          nullable: true
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        mission_id:
+          type: integer
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          maxLength: 2000
+
+    CallToken:
+      type: object
+      properties:
+        token:
+          type: string
+        url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        mission_id:
+          type: integer
+        amount_xof:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+            - initiated
+            - awaiting_funds
+            - escrowed
+            - payout_sent
+            - awaiting_confirmation
+            - closed
+            - disputed
+
+    PaymentInput:
+      type: object
+      required: [mission_id, amount_xof]
+      properties:
+        mission_id:
+          type: integer
+        amount_xof:
+          type: integer
+          minimum: 0
+
+    ConfirmInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+          description: Code OTP simulé (obligatoire côté client à la remise)
