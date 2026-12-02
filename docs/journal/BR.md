@@ -91,3 +91,24 @@
 **Prochaine étape**
 - F3 : offres (`POST /requests/{id}/offers`, accept/reject → création mission).
 - Merger PR #6 (opcache) pour retrouver les perfs.
+
+### Suite J2 — module F3 offres → mission ✅
+
+**Fait**
+- Branche `Brice/J4-offres` (stackée sur `Brice/J3-demandes`).
+- Modèles `Mission`, `MissionStep`, `DeliveryCode`, `Payment`, `PaymentEvent`, `Dispute`.
+- `OfferController` — 4 endpoints :
+  - `POST /requests/{id}/offers` : **intervenant validé uniquement** (`intervenant_profiles.validated_at`), demande `published`, anti-doublon par intervenant (409), pas d'auto-offre (422)
+  - `GET /requests/{id}/offers` : réservé au client propriétaire (403)
+  - `POST /offers/{id}/accept` : **transaction DB** — offre→accepted, autres offres→rejected, demande→assigned, création Mission + DeliveryCode (6 chiffres **hashé**) + Payment (`amount_xof` = prix offre, `initiated`) + PaymentEvent `offer_accepted` ; 409 si déjà traitée
+  - `POST /offers/{id}/reject` : 200 / 409 si traitée
+- **9 tests Feature** — flux complet testé (dont rejet implicite des offres concurrentes, double accept → 409).
+- **Test réel Docker de bout en bout** : intervenant validé → offre 201 → client liste → **accept → mission 201 + paiement 12000 XOF figé + code de remise** ✅
+
+**Compris**
+- `delivery_codes` n'a **pas de colonnes timestamps** → `$timestamps = false` sur le modèle (le MLD fait foi, pas l'inverse).
+- Le `payment_events` append-only justifie l'événement `offer_accepted` tracé à la création du séquestre.
+
+**Prochaine étape**
+- F4 : missions — `GET /missions` (filtre rôle/statut), `GET /missions/{id}` (MissionDetail : request+offer+steps+payment+contrepartie sans contacts), `POST /missions/{id}/cancel`.
+- Steps de mission + code de remise (endpoints dédiés).
