@@ -25,3 +25,47 @@
 - Réviser `openapi.yaml` : ajouter endpoints offres/missions/avis/litiges/auth/back-office.
 - Faire valider les 5 hypothèses par le binôme.
 - Exporter MCD/MLD en PDF pour le dossier jury.
+
+## J2 — Implémentation back (init)
+
+### Fait
+- `git pull` sur develop (PR #1, #2, #3 mergées + maquettes et STRIDE du binôme récupérées).
+- Installé Laravel 13 (PHP 8.4.26) dans `api/` + Laravel Sanctum (auth par tokens).
+- Rédigé 10 migrations couvrant les 16 tables du MLD : users étendu (phone/role/status), otp_codes, intervenant_profiles, requests, offers, missions, mission_steps, delivery_codes (hashé), messages (original_hash), detection_alerts, payments, payment_events (append-only), disputes, reviews (UNIQUE mission+author), push_subscriptions, audit_logs.
+- Écrit `docker-compose.yml` : 3 réseaux edge/app/data — nginx (PWA + /api + /app Reverb), api PHP-Apache, reverb, worker, scheduler, postgres:16, redis:7.
+- Écrit `api/Dockerfile` (PHP 8.4 + pgsql + redis + opcache) et `docker/nginx/default.conf`.
+- Installé `laravel/reverb` + broadcasting/channels ; configuré `.env`/`.env.example` (pgsql, redis, reverb).
+- **Stack validée en conditions réelles** : 10/10 migrations sur PostgreSQL 16, `/up` 200, proxy `/api` OK, reverb up.
+
+### Bloqué
+- Docker Desktop non démarré au départ → démarré manuellement.
+- Port 5432 déjà occupé par un PostgreSQL local → postgres publié sur `127.0.0.1:5433`, redis sur `6380` (localhost uniquement).
+- `reverb:install` interactif → exécuté manuellement (config broadcast + canaux).
+
+### Compris
+- Le mount Windows de `./api` rend PHP très lent (~20s/requête) → OPcache + `validate_timestamps=0` en dev → ~2s.
+- Le volume `./api` shadow le `/var/www/html` de l'image → le `vendor/` de l'hôte est utilisé dans le conteneur (extensions PHP fournies par l'image).
+
+### Prochaine étape
+- Endpoints auth F1 : `POST /auth/register`, `/auth/login`, `/auth/verify-otp`, `GET /auth/me` (OTP simulé).
+- Modèles Eloquent + Form Requests + tests Pest sur les premiers endpoints.
+- Branche suivante : `Brice/J3-auth` (convention de nommage validée avec le binôme).
+
+### Suite J2 — endpoints auth (F1) ✅
+
+**Fait**
+- Branche `Brice/J2-auth` depuis develop à jour.
+- `User` : HasApiTokens Sanctum + champs MLD (phone, role, status) ; modèles `OtpCode` et `IntervenantProfile` créés.
+- `AuthController` (5 endpoints sous `/api/v1`) : register (client→active, intervenant→pending + profil créé), login (vérif mot de passe → OTP 6 chiffres hashé bcrypt, TTL 10 min, 5 tentatives max, codes précédents invalidés), verify-otp (consomme le code → token Sanctum), me, logout (révocation token → 204).
+- OTP **simulé** : le code est renvoyé dans la réponse de `/auth/login` via `OTP_EXPOSE_IN_DEV` (config `auth.otp.*`, .env/.env.example documentés).
+- Config `auth.otp` (ttl/length/max_attempts/expose) + `redirectGuestsTo` dans `bootstrap/app.php` → 401 JSON au lieu de 500 sur route `login` absente.
+- Routes groupées `Route::prefix('v1')` → `/api/v1/*` conforme au contrat.
+- **Tests réels Docker** : register 201 (client active / intervenant pending), login 200+OTP, verify-otp 200+token, me 200, logout 204, me après logout → **401** ✅, mauvais mot de passe → **401** ✅.
+
+**Compris**
+- `ValidationException` n'a pas de `->status()` → retour 401 JSON manuel pour identifiants invalides.
+- Le conteneur api gardait l'OPcache de l'ancienne config (PR #6 non mergée) → `--force-recreate` nécessaire ; en attendant le merge, les requêtes sont lentes (~8s) sans l'injection opcache-dev.ini.
+
+**Prochaine étape**
+- Tests Pest sur auth (cas limites : OTP expiré, tentatives dépassées, doublons email/phone).
+- Module F2 : demandes (`POST /requests`, `GET /requests`).

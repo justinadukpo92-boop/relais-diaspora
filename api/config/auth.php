@@ -114,4 +114,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | OTP (second facteur simulé — J2)
+    |--------------------------------------------------------------------------
+    */
+
+    'otp' => [
+        'ttl_minutes' => env('OTP_TTL_MINUTES', 10),
+        'length' => env('OTP_LENGTH', 6),
+        'max_attempts' => env('OTP_MAX_ATTEMPTS', 5),
+        'expose_in_dev' => env('OTP_EXPOSE_IN_DEV', true),
+    ],
+
 ];
