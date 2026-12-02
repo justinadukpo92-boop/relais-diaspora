@@ -69,3 +69,25 @@
 **Prochaine étape**
 - Tests Pest sur auth (cas limites : OTP expiré, tentatives dépassées, doublons email/phone).
 - Module F2 : demandes (`POST /requests`, `GET /requests`).
+
+### Suite J2 — tests auth + module F2 demandes ✅
+
+**Fait**
+- **10 tests Feature PHPUnit** sur l'auth (PHPUnit 12, pas Pest — skeleton Laravel 13) : register client/intervenant, doublon 422, login 401, OTP simulé, verify-otp→token, OTP expiré, tentatives, me 401, logout→révocation. **10/10 ✅**
+- Factory `User` complétée (phone/role/status MLD).
+- **Module F2 — demandes** sur branche `Brice/J3-demandes` (basée sur `Brice/J2-auth`, dépendance notée) :
+  - `GET /requests` avec **scoping par rôle** : client→ses demandes, intervenant→publiées, admin→toutes
+  - `POST /requests` réservé client (403), `status=published`, validation `RequestInput`
+  - `GET /requests/{id}` : propriétaire ou intervenant/admin (403), eager load client + offres
+  - Modèles `Request` + `Offer` (relations completes)
+- **7 tests Feature** demandes — **17/17 total ✅**
+- Test réel Docker : publish 201 + list 200 ✅
+
+**Compris**
+- Le guard Sanctum **met l'utilisateur en cache entre requêtes d'un même test** → `$this->app['auth']->forgetGuards()` nécessaire entre appels avec des identités différentes (artefact de test, pas un bug applicatif — vérifié en réel : logout→401).
+- `postJson($uri, $data, $headers)` : les headers sont le **3ᵉ** argument (piège passé une fois).
+- Implicit binding : le nom du paramètre de route doit correspondre au nom de la variable typée modèle (`{serviceRequest}` ↔ `$serviceRequest`), pas `{request}` qui entre en conflit avec `Illuminate\Http\Request`.
+
+**Prochaine étape**
+- F3 : offres (`POST /requests/{id}/offers`, accept/reject → création mission).
+- Merger PR #6 (opcache) pour retrouver les perfs.
