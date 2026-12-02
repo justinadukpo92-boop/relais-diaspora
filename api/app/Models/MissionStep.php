@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['mission_id', 'status', 'note', 'photo_path', 'recorded_at'])]
 class MissionStep extends Model
 {
-    public const UPDATED_AT = null;
+    public $timestamps = false;
 
     protected function casts(): array
     {

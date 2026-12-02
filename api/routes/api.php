@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\OfferController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RequestController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,5 +24,13 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/offers/{offer}/accept', [OfferController::class, 'accept']);
         Route::post('/offers/{offer}/reject', [OfferController::class, 'reject']);
+
+        Route::get('/missions', [MissionController::class, 'index']);
+        Route::get('/missions/{mission}', [MissionController::class, 'show']);
+        Route::post('/missions/{mission}/cancel', [MissionController::class, 'cancel']);
+        Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
+        Route::get('/missions/{mission}/delivery-code', [MissionController::class, 'deliveryCode']);
+
+        Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
     });
 });

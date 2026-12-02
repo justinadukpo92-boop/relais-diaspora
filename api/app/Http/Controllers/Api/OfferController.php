@@ -92,10 +92,12 @@ class OfferController extends Controller
                 'status' => 'assigned',
             ]);
 
-            // Code de remise 6 chiffres — hashé, jamais stocké en clair.
+            // Code de remise 6 chiffres — hashé (vérif client) + chiffré (affichage intervenant).
+            $code = $this->generateCode();
             DeliveryCode::create([
                 'mission_id' => $mission->id,
-                'code_hash' => Hash::make($this->generateCode()),
+                'code_hash' => Hash::make($code),
+                'code_enc' => $code,
             ]);
 
             // Séquestre : montant figé = prix de l'offre acceptée.

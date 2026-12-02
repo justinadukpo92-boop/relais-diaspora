@@ -118,7 +118,8 @@ CREATE INDEX idx_steps_mission ON mission_steps (mission_id);
 CREATE TABLE delivery_codes (
     id           BIGSERIAL PRIMARY KEY,
     mission_id   BIGINT        NOT NULL UNIQUE REFERENCES missions(id) ON DELETE CASCADE,
-    code_hash    VARCHAR(255)  NOT NULL,
+    code_hash    VARCHAR(255)  NOT NULL,   -- vérification côté client (bcrypt)
+    code_enc     TEXT,                     -- affichage côté intervenant (chiffré Laravel)
     revealed_at  TIMESTAMPTZ,
     used_at      TIMESTAMPTZ
 );

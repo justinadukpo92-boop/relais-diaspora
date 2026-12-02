@@ -112,3 +112,21 @@
 **Prochaine étape**
 - F4 : missions — `GET /missions` (filtre rôle/statut), `GET /missions/{id}` (MissionDetail : request+offer+steps+payment+contrepartie sans contacts), `POST /missions/{id}/cancel`.
 - Steps de mission + code de remise (endpoints dédiés).
+
+### Suite J2 — module F4 missions + clôture séquestre ✅
+
+**Fait**
+- Branche `Brice/J5-missions` (stackée sur `Brice/J4-offres`).
+- **7 endpoints** : `GET /missions` (filtre `?role`/`?status`, déduit du token), `GET /missions/{id}` (MissionDetail : request+offer+steps+payment+reviews+**counterparty sans contacts** — name/rating_avg/missions_completed), `POST /missions/{id}/cancel` (assignée uniquement → mission+request cancelled, paiement→refunded+event ; au-delà → 409 litige), `POST /missions/{id}/steps` (machine à états stricte `assigned→in_progress→proof_deposited→in_route→delivered`, preuve exige photo/note, réservé intervenant), `GET /missions/{id}/delivery-code` (intervenant seul, déchiffre + `revealed_at`), `POST /payments/{id}/confirm` (client+code→mission confirmed/payout_sent/code used ; intervenant→closed).
+- **Modèles** `Review` ajouté.
+- **⚠️ Amendement MLD** : `delivery_codes.code_enc` (colonne chiffrée Laravel) ajoutée par migration — le code doit être **affichable** par l'intervenant (GET delivery-code) ET **vérifiable** par le client ; le hash seul ne permet pas l'affichage. `mld.sql` mis à jour — **à valider avec le binôme**.
+- **10 tests Feature missions** — transitions, 403/409/422, confirm client/intervenant.
+- **Cycle complet vérifié en Docker réel** : assigned → in_progress → proof_deposited → in_route → delivered → code affiché → confirm → **mission confirmed + paiement payout_sent** ✅
+
+**Compris**
+- La machine à états mission interdit l'annulation après `in_progress` → le litige responsable prend le relais (module F8).
+- `payment_events` journalise chaque transition financière (`offer_accepted`, `mission_cancelled`, `delivery_confirmed`, `receipt_confirmed`).
+
+**Prochaine étape**
+- F5 : paiements — `POST /payments` (initier séquestre, montant vérifié = prix offre), `POST /webhooks/psp` (HMAC + idempotence → escrowed), simulateur PSP.
+- Chat messages (F9 ?) + avis (POST /missions/{id}/review).
