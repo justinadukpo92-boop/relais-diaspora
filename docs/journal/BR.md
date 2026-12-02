@@ -8,6 +8,9 @@
 - Rédigé le **MCD** (`docs/conception/mcd.md`) — 16 entités, relations et justification des choix structurants.
 - Rédigé le **MLD** (`docs/conception/mld.sql`) — DDL PostgreSQL 16 complet, exécutable.
 - Mis à jour `docs/conception/README.md` : écarts détectés, hypothèses à valider, endpoints API manquants.
+- Exporté `mcd.pdf` (mermaid-cli) et `mld.pdf` pour le dossier jury.
+- Déclaré l'usage de l'assistant IA dans `AI_USAGE.md` (exigence CDC).
+- Rédigé `docs/architecture/README.md` : schéma Docker 3 réseaux (edge/app/data), inventaire des services, 5 ADR.
 
 ### Bloqué
 - Export PDF des diagrammes : Mermaid n'est pas exportable en PDF sans outil dédié (Looping/Draw.io non scriptables ici) — à traiter avec le binôme (capture ou mermaid-cli).
