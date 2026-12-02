@@ -85,3 +85,23 @@ VAPID_PUBLIC_KEY=...          # Web Push (F15)
 - Le `docker-compose.yml` n'existe pas encore — à créer sur `feature/J2-init`.
 - La PWA est buildée par le binôme (React/Vite) — le service `web` la sert en statique.
 - ModSecurity + OWASP CRS : profil paranoia niveau 1 pour la démo (éviter les faux positifs).
+
+
+
+## 4. Analyse des menaces (Méthode STRIDE)
+
+Conformément au CDC, voici l'analyse des menaces pour les 3 piliers critiques du projet : le Chat, l'Appel et le Paiement.
+
+| Menace STRIDE | Chat (Messagerie) | Appel Audio (LiveKit) | Paiement (Séquestre) |
+| :--- | :--- | :--- | :--- |
+| **S**poofing (Usurpation) | Vol de token Sanctum. | Vol du jeton LiveKit. | Faux webhook du PSP. |
+| **T**ampering (Altération) | Modification du message côté client. | Injection de flux audio pirate. | Modification du montant en base. |
+| **R**epudiation (Répudiation) | Nier avoir envoyé un message. | Nier avoir passé un appel. | Nier avoir validé la livraison. |
+| **I**nformation Disclosure (Fuite) | **Exposition des numéros de téléphone.** | Fuite des adresses IP via WebRTC. | Fuite des données bancaires. |
+| **D**enial of Service (Déni) | Spam de messages. | Saturation des serveurs TURN. | Blocage des fonds indéfiniment. |
+| **E**levation of Privilege (Élévation) | Accès au chat d'une mission tierce. | Écoute d'un appel sans être participant. | Forcer un passage à l'état "Clôturé". |
+
+### Parades implémentées :
+- **Chat** : Filtrage côté serveur (détection de contacts) avant diffusion, et historique en base de données.
+- **Appel** : Jeton de courte durée délivré aux seuls participants, identité masquée (pseudonyme), relais TURN en ligne pour masquer les adresses IP.
+- **Paiement** : Machine à états stricte côté serveur, webhook signé HMAC, idempotence et journal immuable (`payment_events`).
