@@ -109,6 +109,9 @@ services:
   # ---------- DATA ----------
   postgres:
     image: postgres:16-alpine
+    ports:
+      # accès dev depuis l'hôte uniquement (jamais exposé publiquement)
+      - "127.0.0.1:5433:5432"
     environment:
       POSTGRES_DB: relais_diaspora
       POSTGRES_USER: relais
@@ -125,6 +128,8 @@ services:
 
   redis:
     image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
     networks:
       - data
     volumes:
