@@ -3,6 +3,7 @@
 ## Livrables J1
 
 - `mcd.md` — Modèle Conceptuel de Données (Mermaid `erDiagram`, 16 entités)
+- `mcd.mmd` / `mcd.pdf` — source Mermaid et export PDF du MCD (dossier jury)
 - `mld.sql` — Modèle Logique de Données : DDL PostgreSQL 16 complet et exécutable
 - `openapi.yaml` — contrat API v1 (révision en cours, voir « Écarts API »)
 - `payment-state.puml` — machine à états paiement
