@@ -50,6 +50,121 @@
 - Endpoints auth F1 : `POST /auth/register`, `/auth/login`, `/auth/verify-otp`, `GET /auth/me` (OTP simulé).
 - Modèles Eloquent + Form Requests + tests Pest sur les premiers endpoints.
 - Branche suivante : `Brice/J3-auth` (convention de nommage validée avec le binôme).
+
+## J3 — Auth + Demandes (F1-F2)
+
+### Fait
+- Auth F1 complète : register/login/OTP/me/logout + 10 tests.
+- Demandes F2 : list/publish/detail avec scoping par rôle + 7 tests.
+
+### Auth F1 — endpoints
+
+
+**Fait**
+- Branche `Brice/J2-auth` depuis develop à jour.
+- `User` : HasApiTokens Sanctum + champs MLD (phone, role, status) ; modèles `OtpCode` et `IntervenantProfile` créés.
+- `AuthController` (5 endpoints sous `/api/v1`) : register (client→active, intervenant→pending + profil créé), login (vérif mot de passe → OTP 6 chiffres hashé bcrypt, TTL 10 min, 5 tentatives max, codes précédents invalidés), verify-otp (consomme le code → token Sanctum), me, logout (révocation token → 204).
+- OTP **simulé** : le code est renvoyé dans la réponse de `/auth/login` via `OTP_EXPOSE_IN_DEV` (config `auth.otp.*`, .env/.env.example documentés).
+- Config `auth.otp` (ttl/length/max_attempts/expose) + `redirectGuestsTo` dans `bootstrap/app.php` → 401 JSON au lieu de 500 sur route `login` absente.
+- Routes groupées `Route::prefix('v1')` → `/api/v1/*` conforme au contrat.
+- **Tests réels Docker** : register 201 (client active / intervenant pending), login 200+OTP, verify-otp 200+token, me 200, logout 204, me après logout → **401** ✅, mauvais mot de passe → **401** ✅.
+
+**Compris**
+- `ValidationException` n'a pas de `->status()` → retour 401 JSON manuel pour identifiants invalides.
+- Le conteneur api gardait l'OPcache de l'ancienne config (PR #6 non mergée) → `--force-recreate` nécessaire ; en attendant le merge, les requêtes sont lentes (~8s) sans l'injection opcache-dev.ini.
+
+**Prochaine étape**
+- Tests Pest sur auth (cas limites : OTP expiré, tentatives dépassées, doublons email/phone).
+- Module F2 : demandes (`POST /requests`, `GET /requests`).
+
+### Tests auth + module F2 demandes
+
+
+**Fait**
+- **10 tests Feature PHPUnit** sur l'auth (PHPUnit 12, pas Pest — skeleton Laravel 13) : register client/intervenant, doublon 422, login 401, OTP simulé, verify-otp→token, OTP expiré, tentatives, me 401, logout→révocation. **10/10 ✅**
+- Factory `User` complétée (phone/role/status MLD).
+- **Module F2 — demandes** sur branche `Brice/J3-demandes` (basée sur `Brice/J2-auth`, dépendance notée) :
+  - `GET /requests` avec **scoping par rôle** : client→ses demandes, intervenant→publiées, admin→toutes
+  - `POST /requests` réservé client (403), `status=published`, validation `RequestInput`
+  - `GET /requests/{id}` : propriétaire ou intervenant/admin (403), eager load client + offres
+  - Modèles `Request` + `Offer` (relations completes)
+- **7 tests Feature** demandes — **17/17 total ✅**
+- Test réel Docker : publish 201 + list 200 ✅
+
+**Compris**
+- Le guard Sanctum **met l'utilisateur en cache entre requêtes d'un même test** → `$this->app['auth']->forgetGuards()` nécessaire entre appels avec des identités différentes (artefact de test, pas un bug applicatif — vérifié en réel : logout→401).
+- `postJson($uri, $data, $headers)` : les headers sont le **3ᵉ** argument (piège passé une fois).
+- Implicit binding : le nom du paramètre de route doit correspondre au nom de la variable typée modèle (`{serviceRequest}` ↔ `$serviceRequest`), pas `{request}` qui entre en conflit avec `Illuminate\Http\Request`.
+
+**Prochaine étape**
+- F3 : offres (`POST /requests/{id}/offers`, accept/reject → création mission).
+- Merger PR #6 (opcache) pour retrouver les perfs.
+
+## J4 — Offres → Missions → Paiements → Chat (F3-F12)
+
+### Offres F3 → mission
+
+
+**Fait**
+- Branche `Brice/J4-offres` (stackée sur `Brice/J3-demandes`).
+- Modèles `Mission`, `MissionStep`, `DeliveryCode`, `Payment`, `PaymentEvent`, `Dispute`.
+- `OfferController` — 4 endpoints :
+  - `POST /requests/{id}/offers` : **intervenant validé uniquement** (`intervenant_profiles.validated_at`), demande `published`, anti-doublon par intervenant (409), pas d'auto-offre (422)
+  - `GET /requests/{id}/offers` : réservé au client propriétaire (403)
+  - `POST /offers/{id}/accept` : **transaction DB** — offre→accepted, autres offres→rejected, demande→assigned, création Mission + DeliveryCode (6 chiffres **hashé**) + Payment (`amount_xof` = prix offre, `initiated`) + PaymentEvent `offer_accepted` ; 409 si déjà traitée
+  - `POST /offers/{id}/reject` : 200 / 409 si traitée
+- **9 tests Feature** — flux complet testé (dont rejet implicite des offres concurrentes, double accept → 409).
+- **Test réel Docker de bout en bout** : intervenant validé → offre 201 → client liste → **accept → mission 201 + paiement 12000 XOF figé + code de remise** ✅
+
+**Compris**
+- `delivery_codes` n'a **pas de colonnes timestamps** → `$timestamps = false` sur le modèle (le MLD fait foi, pas l'inverse).
+- Le `payment_events` append-only justifie l'événement `offer_accepted` tracé à la création du séquestre.
+
+**Prochaine étape**
+- F4 : missions — `GET /missions` (filtre rôle/statut), `GET /missions/{id}` (MissionDetail : request+offer+steps+payment+contrepartie sans contacts), `POST /missions/{id}/cancel`.
+- Steps de mission + code de remise (endpoints dédiés).
+
+### Missions F4 + clôture séquestre
+
+
+**Fait**
+- Branche `Brice/J5-missions` (stackée sur `Brice/J4-offres`).
+- **7 endpoints** : `GET /missions` (filtre `?role`/`?status`, déduit du token), `GET /missions/{id}` (MissionDetail : request+offer+steps+payment+reviews+**counterparty sans contacts** — name/rating_avg/missions_completed), `POST /missions/{id}/cancel` (assignée uniquement → mission+request cancelled, paiement→refunded+event ; au-delà → 409 litige), `POST /missions/{id}/steps` (machine à états stricte `assigned→in_progress→proof_deposited→in_route→delivered`, preuve exige photo/note, réservé intervenant), `GET /missions/{id}/delivery-code` (intervenant seul, déchiffre + `revealed_at`), `POST /payments/{id}/confirm` (client+code→mission confirmed/payout_sent/code used ; intervenant→closed).
+- **Modèles** `Review` ajouté.
+- **⚠️ Amendement MLD** : `delivery_codes.code_enc` (colonne chiffrée Laravel) ajoutée par migration — le code doit être **affichable** par l'intervenant (GET delivery-code) ET **vérifiable** par le client ; le hash seul ne permet pas l'affichage. `mld.sql` mis à jour — **à valider avec le binôme**.
+- **10 tests Feature missions** — transitions, 403/409/422, confirm client/intervenant.
+- **Cycle complet vérifié en Docker réel** : assigned → in_progress → proof_deposited → in_route → delivered → code affiché → confirm → **mission confirmed + paiement payout_sent** ✅
+
+**Compris**
+- La machine à états mission interdit l'annulation après `in_progress` → le litige responsable prend le relais (module F8).
+- `payment_events` journalise chaque transition financière (`offer_accepted`, `mission_cancelled`, `delivery_confirmed`, `receipt_confirmed`).
+
+**Prochaine étape**
+- Paiement complet (initiation séquestre, webhook PSP, litige) → **reporté au binôme (J6 planning)**.
+- Chat + appel → **reporté au binôme (J5/J7 planning)**.
+
+### Paiement F12 + chat/appel : ⏸️ RETIRÉ (reporté binôme J5-J7)
+
+**Décision**
+- Le planning J1-J8 fait foi : le **paiement (simulateur, webhooks, journal)** relève du **pilote back J6 = binôme**, et le **chat/appel (J5/J7)** également.
+- J'avais implémenté ces modules en avance ; conformément à la consigne, **le code a été retiré** pour respecter le planning et laisser le binôme les réaliser.
+- Conservé côté J1-J4 : création du `Payment` à l'acceptation d'offre (montant figé = prix offre), `payment_events` (journal immuable), `POST /payments/{id}/confirm` (clôture liée au **code de remise** = mon périmètre J4 « suivi »).
+
+**À faire côté binôme (J5-J8)**
+- J5 : chat messages + détection contacts + corpus + alertes.
+- J6 : `POST /payments` (initier), `POST /webhooks/psp` (HMAC + idempotence), litige, simulateur PSP.
+- J7 : `call-token` LiveKit, WAF en blocage.
+
+## J2 — Compléments socle (rattrapage exigences planning)
+
+### Fait
+- **Comptes de démo** : `DatabaseSeeder` — 5 comptes (client, intervenant **validé**, intervenant en attente, responsable, admin), mot de passe `password`, documentés dans le README.
+- **WAF ModSecurity + OWASP CRS** : nginx remplacé par `owasp/modsecurity-crs:4.25.2-nginx-202611300311-lts` — mode **DetectionOnly** (exigence J2) ; passage en blocage prévu à J7 (binôme). Config montée en template `/etc/nginx/templates/conf.d/default.conf.template`, écoute interne 8080 (user non privilégié de l'image).
+- **CI GitHub Actions** : `.github/workflows/ci.yml` — PHPUnit sur PHP 8.4 (sqlite `:memory:`) + validation YAML `openapi.yaml`/`docker-compose.yml` → pipeline vert attendu sur chaque PR.
+
+### À vérifier
+- Montage du template nginx + bascule d'image OWASP à re-tester au prochain `docker compose up` (Docker Desktop arrêté pendant la session).
+- Le pipeline CI se déclenchera à la prochaine PR — vérifier qu'il passe vert.
 ### Fait
 - Cloné le dépôt, checkout `develop`, branche `feature/J1-conception-back` créée.
 - Lu et analysé : `README.md`, `backlog.md`, `docs/conception/dictionnaire.md`, `openapi.yaml`, `mission-state.puml`, `payment-state.puml`, `AI_USAGE.md`.

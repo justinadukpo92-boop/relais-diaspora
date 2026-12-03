@@ -35,7 +35,17 @@ docker compose up
 
 ## Comptes de démonstration
 
-À venir (voir seeders Laravel à J2).
+Mot de passe commun : `password` (à changer en prod).
+
+| Email | Rôle | Statut |
+|---|---|---|
+| client@relais.demo | client | actif |
+| intervenant@relais.demo | intervenant | **validé** (peut proposer) |
+| intervenant2@relais.demo | intervenant | en attente de validation |
+| responsable@relais.demo | responsable | actif |
+| admin@relais.demo | admin | actif |
+
+Seed : `docker compose exec api php artisan migrate:fresh --seed`
 
 ## Structure
 
