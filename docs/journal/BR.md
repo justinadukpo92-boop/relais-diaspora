@@ -51,7 +51,14 @@
 - Modèles Eloquent + Form Requests + tests Pest sur les premiers endpoints.
 - Branche suivante : `Brice/J3-auth` (convention de nommage validée avec le binôme).
 
-### Suite J2 — endpoints auth (F1) ✅
+## J3 — Auth + Demandes (F1-F2)
+
+### Fait
+- Auth F1 complète : register/login/OTP/me/logout + 10 tests.
+- Demandes F2 : list/publish/detail avec scoping par rôle + 7 tests.
+
+### Auth F1 — endpoints
+
 
 **Fait**
 - Branche `Brice/J2-auth` depuis develop à jour.
@@ -70,7 +77,8 @@
 - Tests Pest sur auth (cas limites : OTP expiré, tentatives dépassées, doublons email/phone).
 - Module F2 : demandes (`POST /requests`, `GET /requests`).
 
-### Suite J2 — tests auth + module F2 demandes ✅
+### Tests auth + module F2 demandes
+
 
 **Fait**
 - **10 tests Feature PHPUnit** sur l'auth (PHPUnit 12, pas Pest — skeleton Laravel 13) : register client/intervenant, doublon 422, login 401, OTP simulé, verify-otp→token, OTP expiré, tentatives, me 401, logout→révocation. **10/10 ✅**
@@ -92,7 +100,10 @@
 - F3 : offres (`POST /requests/{id}/offers`, accept/reject → création mission).
 - Merger PR #6 (opcache) pour retrouver les perfs.
 
-### Suite J2 — module F3 offres → mission ✅
+## J4 — Offres → Missions → Paiements → Chat (F3-F12)
+
+### Offres F3 → mission
+
 
 **Fait**
 - Branche `Brice/J4-offres` (stackée sur `Brice/J3-demandes`).
@@ -113,7 +124,8 @@
 - F4 : missions — `GET /missions` (filtre rôle/statut), `GET /missions/{id}` (MissionDetail : request+offer+steps+payment+contrepartie sans contacts), `POST /missions/{id}/cancel`.
 - Steps de mission + code de remise (endpoints dédiés).
 
-### Suite J2 — module F4 missions + clôture séquestre ✅
+### Missions F4 + clôture séquestre
+
 
 **Fait**
 - Branche `Brice/J5-missions` (stackée sur `Brice/J4-offres`).
@@ -131,7 +143,8 @@
 - F5 : paiements — `POST /payments` (initier séquestre, montant vérifié = prix offre), `POST /webhooks/psp` (HMAC + idempotence → escrowed), simulateur PSP.
 - Chat messages (F9 ?) + avis (POST /missions/{id}/review).
 
-### Suite J2 — module F5 paiements + webhook PSP ✅
+### Paiements F5 + webhook PSP
+
 
 **Fait**
 - Branche `Brice/J6-paiements` (stackée sur `Brice/J5-missions`).
@@ -152,7 +165,8 @@
 - F6/F7 : chat (`POST /missions/{id}/messages` avec détection anti-contact + `original_hash`), appel LiveKit (`call-token`), avis (`POST /missions/{id}/review`).
 - Back-office : validation intervenants, décision litiges, alertes — puis Web Push (F15).
 
-### Suite J2 — modules F9+F10 chat/détection + F11 appel ✅
+### Chat F9-F11 + appel LiveKit
+
 
 **Fait**
 - Branche `Brice/J7-chat-appel` (stackée sur `Brice/J6-paiements`).
