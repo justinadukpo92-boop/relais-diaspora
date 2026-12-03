@@ -28,12 +28,6 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // PSP simulé — signature HMAC des webhooks (J6)
-    'psp' => [
-        'webhook_secret' => env('PSP_WEBHOOK_SECRET', 'dev-secret-change-me'),
-        'tolerance_seconds' => env('PSP_WEBHOOK_TOLERANCE', 300),
-    ],
-
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

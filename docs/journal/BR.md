@@ -51,7 +51,14 @@
 - Modèles Eloquent + Form Requests + tests Pest sur les premiers endpoints.
 - Branche suivante : `Brice/J3-auth` (convention de nommage validée avec le binôme).
 
-### Suite J2 — endpoints auth (F1) ✅
+## J3 — Auth + Demandes (F1-F2)
+
+### Fait
+- Auth F1 complète : register/login/OTP/me/logout + 10 tests.
+- Demandes F2 : list/publish/detail avec scoping par rôle + 7 tests.
+
+### Auth F1 — endpoints
+
 
 **Fait**
 - Branche `Brice/J2-auth` depuis develop à jour.
@@ -70,7 +77,8 @@
 - Tests Pest sur auth (cas limites : OTP expiré, tentatives dépassées, doublons email/phone).
 - Module F2 : demandes (`POST /requests`, `GET /requests`).
 
-### Suite J2 — tests auth + module F2 demandes ✅
+### Tests auth + module F2 demandes
+
 
 **Fait**
 - **10 tests Feature PHPUnit** sur l'auth (PHPUnit 12, pas Pest — skeleton Laravel 13) : register client/intervenant, doublon 422, login 401, OTP simulé, verify-otp→token, OTP expiré, tentatives, me 401, logout→révocation. **10/10 ✅**
@@ -92,7 +100,10 @@
 - F3 : offres (`POST /requests/{id}/offers`, accept/reject → création mission).
 - Merger PR #6 (opcache) pour retrouver les perfs.
 
-### Suite J2 — module F3 offres → mission ✅
+## J4 — Offres → Missions → Paiements → Chat (F3-F12)
+
+### Offres F3 → mission
+
 
 **Fait**
 - Branche `Brice/J4-offres` (stackée sur `Brice/J3-demandes`).
@@ -113,7 +124,8 @@
 - F4 : missions — `GET /missions` (filtre rôle/statut), `GET /missions/{id}` (MissionDetail : request+offer+steps+payment+contrepartie sans contacts), `POST /missions/{id}/cancel`.
 - Steps de mission + code de remise (endpoints dédiés).
 
-### Suite J2 — module F4 missions + clôture séquestre ✅
+### Missions F4 + clôture séquestre
+
 
 **Fait**
 - Branche `Brice/J5-missions` (stackée sur `Brice/J4-offres`).
@@ -128,26 +140,17 @@
 - `payment_events` journalise chaque transition financière (`offer_accepted`, `mission_cancelled`, `delivery_confirmed`, `receipt_confirmed`).
 
 **Prochaine étape**
-- F5 : paiements — `POST /payments` (initier séquestre, montant vérifié = prix offre), `POST /webhooks/psp` (HMAC + idempotence → escrowed), simulateur PSP.
-- Chat messages (F9 ?) + avis (POST /missions/{id}/review).
+- Paiement complet (initiation séquestre, webhook PSP, litige) → **reporté au binôme (J6 planning)**.
+- Chat + appel → **reporté au binôme (J5/J7 planning)**.
 
-### Suite J2 — module F5 paiements + webhook PSP ✅
+### Paiement F12 + chat/appel : ⏸️ RETIRÉ (reporté binôme J5-J7)
 
-**Fait**
-- Branche `Brice/J6-paiements` (stackée sur `Brice/J5-missions`).
-- `PspWebhookService` : vérif **HMAC-SHA256** (`timestamp.body`, tolérance 5 min) + **idempotence** par `event_id` (journal `payment_events`, jamais de double transition).
-- `POST /payments` : client de la mission, mission `assigned`, **montant revérifié = prix offre** (422 sinon) → `initiated`→`awaiting_funds` + event `psp_initiated`.
-- `POST /webhooks/psp` : **sans Sanctum** — signature `X-Signature`/`X-Timestamp` obligatoire ; succès→`escrowed`, échec→`initiated` (rejeu possible) ; 202 idempotent dans tous les cas.
-- `POST /payments/{id}/dispute` : participant → `disputed` + ligne `disputes` + event (une seule fois, 409).
-- `php artisan psp:simulate {id} [--fail]` : simulateur PSP pour la démo (appelle le service directement).
-- Config `services.psp` (secret + tolérance) documentée dans `.env`/`.env.example`.
-- **7 tests Feature** : montant, 403, signature, escrow, idempotence, échec, litige.
-- **Test réel Docker** : initiate→409 sur mission confirmée, webhook sans signature→401 ✅
+**Décision**
+- Le planning J1-J8 fait foi : le **paiement (simulateur, webhooks, journal)** relève du **pilote back J6 = binôme**, et le **chat/appel (J5/J7)** également.
+- J'avais implémenté ces modules en avance ; conformément à la consigne, **le code a été retiré** pour respecter le planning et laisser le binôme les réaliser.
+- Conservé côté J1-J4 : création du `Payment` à l'acceptation d'offre (montant figé = prix offre), `payment_events` (journal immuable), `POST /payments/{id}/confirm` (clôture liée au **code de remise** = mon périmètre J4 « suivi »).
 
-**Compris**
-- Le webhook est le **seul endpoint sans token** — sa sécurité repose entièrement sur le HMAC + timestamp (anti-rejeu).
-- `payment_events` est le journal immuable : chaque transition financière y laisse une trace (`psp_initiated`, `webhook_received`, `escrowed`, `payment_failed`, `dispute_opened`…).
-
-**Prochaine étape**
-- F6/F7 : chat (`POST /missions/{id}/messages` avec détection anti-contact + `original_hash`), appel LiveKit (`call-token`), avis (`POST /missions/{id}/review`).
-- Back-office : validation intervenants, décision litiges, alertes — puis Web Push (F15).
+**À faire côté binôme (J5-J8)**
+- J5 : chat messages + détection contacts + corpus + alertes.
+- J6 : `POST /payments` (initier), `POST /webhooks/psp` (HMAC + idempotence), litige, simulateur PSP.
+- J7 : `call-token` LiveKit, WAF en blocage.
