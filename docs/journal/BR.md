@@ -151,3 +151,20 @@
 **Prochaine étape**
 - F6/F7 : chat (`POST /missions/{id}/messages` avec détection anti-contact + `original_hash`), appel LiveKit (`call-token`), avis (`POST /missions/{id}/review`).
 - Back-office : validation intervenants, décision litiges, alertes — puis Web Push (F15).
+
+### Suite J2 — modules F9+F10 chat/détection + F11 appel ✅
+
+**Fait**
+- Branche `Brice/J7-chat-appel` (stackée sur `Brice/J6-paiements`).
+- **Chat** : `GET/POST /missions/{id}/messages` (participants + staff), `original_hash` SHA-256 du message original conservé comme preuve, broadcast Reverb sur canal privé `mission.{id}` (event `MessageSent`).
+- **Détection anti-contact** (`ContactDetector`) : patterns téléphone/email/URL/réseaux sociaux/handle → message **bloqué 422** + `detection_alerts` (reason + snippet 80 car. max, jamais le message complet).
+- **Appel** : `POST /missions/{id}/call-token` → JWT LiveKit HS256 maison (room `mission_{id}`, isole par mission, TTL 1h) — zéro dépendance externe.
+- Config `services.livekit` + `broadcasting.php` + `routes/channels.php` (canal privé mission authentifié par participation).
+- **7 tests Feature** : message propre+hash, blocage téléphone/email/whatsapp + alertes, 403 non-participant, historique, call-token JWT (room/vérif payload), 403.
+
+**Compris**
+- Le message bloqué **n'est jamais stocké** — seule la preuve (snippet + hash) part en `detection_alerts` pour le back-office.
+- LiveKit isole chaque mission dans sa room → impossible de dériver vers un contact externe.
+
+**Bloqué**
+- Docker Desktop arrêté en fin de session → test réel Docker du chat différé (52/52 tests Feature OK en attendant).

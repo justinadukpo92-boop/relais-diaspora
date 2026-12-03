@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\PaymentEvent;
 use App\Models\Review;
 use App\Models\User;
+use App\Services\LiveKitService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -164,6 +165,21 @@ class MissionController extends Controller
         }
 
         return response()->json(['code' => $deliveryCode->code_enc]);
+    }
+
+    /**
+     * POST /api/v1/missions/{mission}/call-token — jeton LiveKit (participants).
+     */
+    public function callToken(Request $request, Mission $mission, LiveKitService $livekit): JsonResponse
+    {
+        $user = $request->user();
+        $this->authorizeParticipant($mission, $user);
+
+        return response()->json($livekit->token(
+            'user_'.$user->id,
+            $user->name,
+            'mission_'.$mission->id,
+        ));
     }
 
     private function authorizeParticipant(Mission $mission, User $user): void

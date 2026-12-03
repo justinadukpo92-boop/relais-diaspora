@@ -34,6 +34,12 @@ return [
         'tolerance_seconds' => env('PSP_WEBHOOK_TOLERANCE', 300),
     ],
 
+    'livekit' => [
+        'url' => env('LIVEKIT_URL', 'ws://localhost:7880'),
+        'api_key' => env('LIVEKIT_API_KEY', 'devkey'),
+        'api_secret' => env('LIVEKIT_API_SECRET', 'devsecret-devsecret-devsecret-32'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

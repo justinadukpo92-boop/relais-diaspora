@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MissionController;
+use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\OfferController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RequestController;
@@ -34,6 +35,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/missions/{mission}/cancel', [MissionController::class, 'cancel']);
         Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
         Route::get('/missions/{mission}/delivery-code', [MissionController::class, 'deliveryCode']);
+        Route::post('/missions/{mission}/call-token', [MissionController::class, 'callToken']);
+        Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
+        Route::post('/missions/{mission}/messages', [MessageController::class, 'store']);
 
         Route::post('/payments', [PaymentController::class, 'store']);
         Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
