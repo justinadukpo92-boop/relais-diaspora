@@ -38,6 +38,8 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./api:/var/www/html
+      # dev Windows : désactive la revalidation opcache (sinon ~20s/requête sur mount)
+      - ./docker/php/opcache-dev.ini:/usr/local/etc/php/conf.d/zz-opcache-dev.ini:ro
     networks:
       - app
       - data

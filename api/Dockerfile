@@ -10,6 +10,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Extension Redis (nécessite le script docker-php-ext-install après compilation)
 RUN pecl install redis && docker-php-ext-enable redis
 
+# OPcache : indispensable sur volume Windows (sinon ~18s par requête)
+RUN docker-php-ext-install opcache
+RUN { \
+      echo 'opcache.enable=1'; \
+      echo 'opcache.memory_consumption=256'; \
+      echo 'opcache.interned_strings_buffer=16'; \
+      echo 'opcache.max_accelerated_files=20000'; \
+      echo 'opcache.validate_timestamps=1'; \
+      echo 'opcache.revalidate_freq=2'; \
+    } > /usr/local/etc/php/conf.d/opcache.ini
+
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
