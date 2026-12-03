@@ -15,11 +15,12 @@ networks:
 services:
   # ---------- EDGE ----------
   nginx:
-    image: nginx:1.27-alpine
+    # WAF ModSecurity + OWASP CRS — mode DetectionOnly (J2) ; blocage prevu J7.
+    image: owasp/modsecurity-crs:4.25.2-nginx-202611300311-lts
     ports:
-      - "8080:80"
+      - "8080:8080"
     volumes:
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/default.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
       - ./front/dist:/var/www/pwa:ro   # build PWA du binôme (React/Vite)
     networks:
       - edge

@@ -154,3 +154,14 @@
 - J5 : chat messages + détection contacts + corpus + alertes.
 - J6 : `POST /payments` (initier), `POST /webhooks/psp` (HMAC + idempotence), litige, simulateur PSP.
 - J7 : `call-token` LiveKit, WAF en blocage.
+
+## J2 — Compléments socle (rattrapage exigences planning)
+
+### Fait
+- **Comptes de démo** : `DatabaseSeeder` — 5 comptes (client, intervenant **validé**, intervenant en attente, responsable, admin), mot de passe `password`, documentés dans le README.
+- **WAF ModSecurity + OWASP CRS** : nginx remplacé par `owasp/modsecurity-crs:4.25.2-nginx-202611300311-lts` — mode **DetectionOnly** (exigence J2) ; passage en blocage prévu à J7 (binôme). Config montée en template `/etc/nginx/templates/conf.d/default.conf.template`, écoute interne 8080 (user non privilégié de l'image).
+- **CI GitHub Actions** : `.github/workflows/ci.yml` — PHPUnit sur PHP 8.4 (sqlite `:memory:`) + validation YAML `openapi.yaml`/`docker-compose.yml` → pipeline vert attendu sur chaque PR.
+
+### À vérifier
+- Montage du template nginx + bascule d'image OWASP à re-tester au prochain `docker compose up` (Docker Desktop arrêté pendant la session).
+- Le pipeline CI se déclenchera à la prochaine PR — vérifier qu'il passe vert.
