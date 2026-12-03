@@ -23,11 +23,20 @@ export default function Login() {
         <button className="flex-1 border-2 border-gray-200 text-gray-500 font-semibold py-2 rounded-lg">Intervenant</button>
       </div>
 
-      <p className="text-xs text-gray-400">Politique de confidentialité</p>
+      <p className="text-xs text-gray-400 mb-8">Politique de confidentialité</p>
 
-      <Link to="/home" className="mt-8 text-sm text-teal-600 underline">
-        (Tester la connexion)
-      </Link>
+      {/* Liens de test pour la démo */}
+      <div className="flex flex-col gap-2 items-center">
+        <Link to="/home" className="text-sm text-teal-600 underline font-medium">
+          (Tester l'espace Client - Akouvi)
+        </Link>
+        <Link to="/intervenant" className="text-sm text-gray-500 underline">
+          (Tester l'espace Intervenant - Koffi)
+        </Link>
+        <Link to="/responsable" className="text-sm text-red-500 underline">
+          (Tester l'espace Responsable - M. Adjovi)
+        </Link>
+      </div>
     </div>
   );
 }
