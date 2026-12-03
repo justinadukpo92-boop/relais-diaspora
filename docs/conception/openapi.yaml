@@ -23,6 +23,8 @@ tags:
   - name: Calls
   - name: Payments
   - name: Webhooks
+  - name: Push
+  - name: Admin
 
 paths:
   /auth/register:
@@ -277,12 +279,373 @@ paths:
         '401':
           description: Signature invalide
 
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Profil de l'utilisateur connecté
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Révoquer le token courant
+      responses:
+        '204':
+          description: Déconnecté
+
+  /requests/{id}:
+    get:
+      tags: [Requests]
+      summary: Détail d'une demande
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+        '403':
+          description: Demande non accessible
+        '404':
+          description: Introuvable
+
+  /requests/{id}/offers:
+    get:
+      tags: [Offers]
+      summary: Lister les offres d'une demande (client propriétaire)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Offer'
+        '403':
+          description: Réservé au client propriétaire de la demande
+
+  /offers/{id}/accept:
+    post:
+      tags: [Offers]
+      summary: Accepter une offre — crée la mission et fige le montant du paiement
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '201':
+          description: Mission créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+        '403':
+          description: Réservé au client propriétaire de la demande
+        '409':
+          description: Offre déjà traitée ou mission existante
+
+  /offers/{id}/reject:
+    post:
+      tags: [Offers]
+      summary: Rejeter une offre
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Offre rejetée
+        '403':
+          description: Réservé au client propriétaire de la demande
+        '409':
+          description: Offre déjà traitée
+
+  /missions:
+    get:
+      tags: [Missions]
+      summary: Lister les missions de l'utilisateur (client et intervenant)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: role
+          in: query
+          description: Filtre côté (client|intervenant), déduit du token par défaut
+          schema:
+            type: string
+            enum: [client, intervenant]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Mission'
+
+  /missions/{id}:
+    get:
+      tags: [Missions]
+      summary: Détail d'une mission (participants uniquement — contacts masqués)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionDetail'
+        '403':
+          description: Non participant à la mission
+
+  /missions/{id}/cancel:
+    post:
+      tags: [Missions]
+      summary: Annuler une demande ou une mission (règles du mission-state.puml)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Annulation enregistrée
+        '403':
+          description: Non autorisé
+        '409':
+          description: Transition non autorisée (mission déjà avancée)
+
+  /missions/{id}/delivery-code:
+    get:
+      tags: [Missions]
+      summary: Intervenant — récupérer le code de remise à afficher (marque revealed_at)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    pattern: '^[0-9]{6}$'
+        '403':
+          description: Réservé à l'intervenant de la mission
+        '404':
+          description: Code non encore généré
+
+  /missions/{id}/review:
+    post:
+      tags: [Missions]
+      summary: Déposer un avis (une fois par partie et par mission)
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '201':
+          description: Avis enregistré
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '403':
+          description: Non participant à la mission
+        '409':
+          description: Mission non confirmée ou avis déjà déposé
+
+  /payments/{id}/dispute:
+    post:
+      tags: [Payments]
+      summary: Ouvrir un litige sur un paiement séquestré
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Litige ouvert
+        '403':
+          description: Non participant à la mission
+        '409':
+          description: Litige déjà ouvert ou paiement clôturé
+
+  /push/subscriptions:
+    post:
+      tags: [Push]
+      summary: Enregistrer un abonnement Web Push (F15)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionInput'
+      responses:
+        '201':
+          description: Abonnement enregistré
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Push]
+      summary: Supprimer un abonnement Web Push
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint]
+              properties:
+                endpoint:
+                  type: string
+                  format: uri
+      responses:
+        '204':
+          description: Abonnement supprimé
+
+  /admin/intervenants:
+    get:
+      tags: [Admin]
+      summary: File de validation des intervenants (rôle responsable)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminIntervenant'
+        '403':
+          description: Réservé au rôle responsable
+
+  /admin/intervenants/{id}/validate:
+    post:
+      tags: [Admin]
+      summary: Valider (ou rejeter) un intervenant
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                  enum: [validate, reject]
+      responses:
+        '200':
+          description: Décision enregistrée
+        '403':
+          description: Réservé au rôle responsable
+
+  /admin/disputes:
+    get:
+      tags: [Admin]
+      summary: File des litiges en attente de décision
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Dispute'
+        '403':
+          description: Réservé au rôle responsable
+
+  /admin/disputes/{id}/decide:
+    post:
+      tags: [Admin]
+      summary: Trancher un litige — décision tracée dans audit_logs
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisputeDecision'
+      responses:
+        '200':
+          description: Décision enregistrée
+        '403':
+          description: Réservé au rôle responsable
+        '409':
+          description: Litige déjà tranché
+
+  /admin/alerts:
+    get:
+      tags: [Admin]
+      summary: File des alertes de détection de contacts
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, handled]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Alert'
+        '403':
+          description: Réservé au rôle responsable
+
+  /admin/alerts/{id}/handle:
+    post:
+      tags: [Admin]
+      summary: Marquer une alerte comme traitée
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Alerte traitée
+        '403':
+          description: Réservé au rôle responsable
+
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
+      description: Token Sanctum (opaque, non JWT)
 
   parameters:
     PathId:
@@ -534,6 +897,7 @@ components:
             - awaiting_confirmation
             - closed
             - disputed
+            - refunded
 
     PaymentInput:
       type: object
@@ -544,6 +908,7 @@ components:
         amount_xof:
           type: integer
           minimum: 0
+          description: Doit correspondre au prix de l'offre acceptée — vérifié côté serveur (422 sinon)
 
     ConfirmInput:
       type: object
@@ -552,3 +917,183 @@ components:
           type: string
           pattern: '^[0-9]{6}$'
           description: Code OTP simulé (obligatoire côté client à la remise)
+
+    Mission:
+      type: object
+      properties:
+        id:
+          type: integer
+        request_id:
+          type: integer
+        offer_id:
+          type: integer
+        status:
+          type: string
+          enum: [assigned, in_progress, proof_deposited, in_route, delivered, confirmed, cancelled]
+        created_at:
+          type: string
+          format: date-time
+
+    MissionDetail:
+      allOf:
+        - $ref: '#/components/schemas/Mission'
+        - type: object
+          properties:
+            request:
+              $ref: '#/components/schemas/Request'
+            offer:
+              $ref: '#/components/schemas/Offer'
+            steps:
+              type: array
+              items:
+                $ref: '#/components/schemas/MissionStep'
+            payment:
+              $ref: '#/components/schemas/Payment'
+            reviews:
+              type: array
+              items:
+                $ref: '#/components/schemas/Review'
+            counterparty:
+              type: object
+              description: Profil public de l'autre partie — contacts jamais exposés
+              properties:
+                name:
+                  type: string
+                rating_avg:
+                  type: number
+                missions_completed:
+                  type: integer
+
+    MissionStep:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        note:
+          type: string
+          nullable: true
+        recorded_at:
+          type: string
+          format: date-time
+
+    ReviewInput:
+      type: object
+      required: [rating]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          nullable: true
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        mission_id:
+          type: integer
+        author_id:
+          type: integer
+        rating:
+          type: integer
+        comment:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    Dispute:
+      type: object
+      properties:
+        id:
+          type: integer
+        payment_id:
+          type: integer
+        opened_by:
+          type: integer
+        reason:
+          type: string
+        decision:
+          type: string
+          nullable: true
+        decided_by:
+          type: integer
+          nullable: true
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    DisputeDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [pay_intervenant, refund_client]
+        decision_text:
+          type: string
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        mission_id:
+          type: integer
+          nullable: true
+        reason:
+          type: string
+        snippet:
+          type: string
+        status:
+          type: string
+          enum: [open, handled]
+        created_at:
+          type: string
+          format: date-time
+
+    PushSubscriptionInput:
+      type: object
+      required: [endpoint, keys]
+      properties:
+        endpoint:
+          type: string
+          format: uri
+        keys:
+          type: object
+          required: [p256dh, auth]
+          properties:
+            p256dh:
+              type: string
+            auth:
+              type: string
+
+    AdminIntervenant:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        name:
+          type: string
+        doc_ref:
+          type: string
+          nullable: true
+        validated_at:
+          type: string
+          format: date-time
+          nullable: true
+        rating_avg:
+          type: number
+        missions_completed:
+          type: integer
