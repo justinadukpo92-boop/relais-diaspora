@@ -5,12 +5,16 @@ use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\OfferController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RequestController;
+use App\Http\Controllers\Api\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
+
+    // Webhook PSP : pas de token Sanctum, authentifié par signature HMAC.
+    Route::post('/webhooks/psp', [WebhookController::class, 'psp']);
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
@@ -31,6 +35,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
         Route::get('/missions/{mission}/delivery-code', [MissionController::class, 'deliveryCode']);
 
+        Route::post('/payments', [PaymentController::class, 'store']);
         Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
+        Route::post('/payments/{payment}/dispute', [PaymentController::class, 'dispute']);
     });
 });

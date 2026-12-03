@@ -130,3 +130,24 @@
 **Prochaine étape**
 - F5 : paiements — `POST /payments` (initier séquestre, montant vérifié = prix offre), `POST /webhooks/psp` (HMAC + idempotence → escrowed), simulateur PSP.
 - Chat messages (F9 ?) + avis (POST /missions/{id}/review).
+
+### Suite J2 — module F5 paiements + webhook PSP ✅
+
+**Fait**
+- Branche `Brice/J6-paiements` (stackée sur `Brice/J5-missions`).
+- `PspWebhookService` : vérif **HMAC-SHA256** (`timestamp.body`, tolérance 5 min) + **idempotence** par `event_id` (journal `payment_events`, jamais de double transition).
+- `POST /payments` : client de la mission, mission `assigned`, **montant revérifié = prix offre** (422 sinon) → `initiated`→`awaiting_funds` + event `psp_initiated`.
+- `POST /webhooks/psp` : **sans Sanctum** — signature `X-Signature`/`X-Timestamp` obligatoire ; succès→`escrowed`, échec→`initiated` (rejeu possible) ; 202 idempotent dans tous les cas.
+- `POST /payments/{id}/dispute` : participant → `disputed` + ligne `disputes` + event (une seule fois, 409).
+- `php artisan psp:simulate {id} [--fail]` : simulateur PSP pour la démo (appelle le service directement).
+- Config `services.psp` (secret + tolérance) documentée dans `.env`/`.env.example`.
+- **7 tests Feature** : montant, 403, signature, escrow, idempotence, échec, litige.
+- **Test réel Docker** : initiate→409 sur mission confirmée, webhook sans signature→401 ✅
+
+**Compris**
+- Le webhook est le **seul endpoint sans token** — sa sécurité repose entièrement sur le HMAC + timestamp (anti-rejeu).
+- `payment_events` est le journal immuable : chaque transition financière y laisse une trace (`psp_initiated`, `webhook_received`, `escrowed`, `payment_failed`, `dispute_opened`…).
+
+**Prochaine étape**
+- F6/F7 : chat (`POST /missions/{id}/messages` avec détection anti-contact + `original_hash`), appel LiveKit (`call-token`), avis (`POST /missions/{id}/review`).
+- Back-office : validation intervenants, décision litiges, alertes — puis Web Push (F15).
