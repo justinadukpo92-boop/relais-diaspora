@@ -94,10 +94,48 @@ export interface Mission {
   offer?: { id: number; intervenant?: { id: number; name: string }; price_xof?: number };
 }
 
+export type PaymentStatus =
+  | 'initiated'
+  | 'awaiting_funds'
+  | 'escrowed'
+  | 'payout_sent'
+  | 'awaiting_confirmation'
+  | 'closed'
+  | 'disputed'
+  | 'refunded';
+
+export interface Payment {
+  id: number;
+  mission_id: number;
+  amount_xof: number;
+  status: PaymentStatus | string;
+  created_at?: string;
+}
+
+export interface Review {
+  id: number;
+  mission_id: number;
+  author_id: number;
+  rating: number;
+  comment?: string | null;
+  created_at: string;
+}
+
+export const PAYMENT_STATUS_LABELS: Record<string, string> = {
+  initiated: 'Paiement initié',
+  awaiting_funds: 'En attente de fonds',
+  escrowed: 'Fonds séquestrés',
+  payout_sent: 'Versement envoyé',
+  awaiting_confirmation: 'En attente de confirmation',
+  closed: 'Clôturé',
+  disputed: 'Litige en cours',
+  refunded: 'Remboursé',
+};
+
 export interface MissionDetail extends Mission {
   steps: MissionStep[];
-  payment?: { id: number; status: string; amount_xof?: number } | null;
-  reviews?: unknown[];
+  payment?: Payment | null;
+  reviews?: Review[];
   counterparty?: { name: string; rating_avg: number | null; missions_completed: number } | null;
 }
 

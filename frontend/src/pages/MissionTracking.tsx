@@ -1,11 +1,13 @@
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {
-  api, ApiError,
+  api, ApiError, getUser,
   MISSION_STATUS_LABELS, MISSION_STAGES,
   type MissionDetail,
 } from '../lib/api';
 import ChatPanel from '../components/ChatPanel';
+import PaymentSection from '../components/PaymentSection';
+import ReviewForm from '../components/ReviewForm';
 
 const STAGE_LABELS: Record<string, string> = {
   assigned: 'Mission assignée',
@@ -101,6 +103,13 @@ export default function MissionTracking() {
         {error && <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">{error}</div>}
         {notice && <div className="p-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">{notice}</div>}
 
+        <PaymentSection
+          missionId={mission.id}
+          payment={mission.payment ?? null}
+          amountXof={mission.payment?.amount_xof ?? mission.offer?.price_xof ?? 0}
+          onRefresh={load}
+        />
+
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
           <h3 className="font-semibold text-gray-700 mb-4">Avancement</h3>
           <div className="flex flex-col">
@@ -147,6 +156,14 @@ export default function MissionTracking() {
             <span className="material-symbols-outlined text-[20px]">call</span> Appeler l'intervenant
           </button>
         </div>
+
+        {(mission.status === 'confirmed' || mission.status === 'closed') && (
+          <ReviewForm
+            missionId={mission.id}
+            existing={(mission.reviews ?? []).filter((r) => r.author_id === getUser()?.id)}
+            onDone={load}
+          />
+        )}
 
         {canConfirm && (
           <form onSubmit={handleConfirm} className="bg-gray-100 p-4 rounded-xl border border-gray-200">

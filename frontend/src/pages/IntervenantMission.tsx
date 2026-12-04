@@ -1,11 +1,13 @@
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {
-  api, ApiError,
+  api, ApiError, getUser,
   MISSION_STATUS_LABELS, MISSION_STAGES, formatXof,
   type MissionDetail,
 } from '../lib/api';
 import ChatPanel from '../components/ChatPanel';
+import PaymentSection from '../components/PaymentSection';
+import ReviewForm from '../components/ReviewForm';
 
 const NEXT_LABELS: Record<string, string> = {
   in_progress: 'Marquer en cours',
@@ -125,6 +127,13 @@ export default function IntervenantMission() {
         {error && <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">{error}</div>}
         {notice && <div className="p-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">{notice}</div>}
 
+        <PaymentSection
+          missionId={mission.id}
+          payment={mission.payment ?? null}
+          amountXof={mission.payment?.amount_xof ?? 0}
+          onRefresh={load}
+        />
+
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
           <h3 className="font-semibold text-gray-700 mb-4">Avancement</h3>
           <div className="flex flex-col">
@@ -214,6 +223,14 @@ export default function IntervenantMission() {
             <p className="text-sm text-gray-400 mb-2">Code de remise — communiquez-le au client</p>
             <p className="text-4xl font-mono font-bold tracking-[0.4em]">{deliveryCode}</p>
           </div>
+        )}
+
+        {(mission.status === 'confirmed' || mission.status === 'closed') && (
+          <ReviewForm
+            missionId={mission.id}
+            existing={(mission.reviews ?? []).filter((r) => r.author_id === getUser()?.id)}
+            onDone={load}
+          />
         )}
       </div>
 
