@@ -5,6 +5,7 @@ import {
   MISSION_STATUS_LABELS, MISSION_STAGES,
   type MissionDetail,
 } from '../lib/api';
+import ChatPanel from '../components/ChatPanel';
 
 const STAGE_LABELS: Record<string, string> = {
   assigned: 'Mission assignée',
@@ -23,6 +24,7 @@ export default function MissionTracking() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const load = () => {
     api<MissionDetail>(`/missions/${id}`)
@@ -135,7 +137,10 @@ export default function MissionTracking() {
         </div>
 
         <div className="space-y-3">
-          <button className="w-full bg-teal-700 text-white font-bold py-3 rounded-lg hover:bg-teal-800 transition-colors flex items-center justify-center gap-2">
+          <button
+            onClick={() => setChatOpen(true)}
+            className="w-full bg-teal-700 text-white font-bold py-3 rounded-lg hover:bg-teal-800 transition-colors flex items-center justify-center gap-2"
+          >
             <span className="material-symbols-outlined text-[20px]">chat</span> Ouvrir le chat
           </button>
           <button className="w-full bg-white text-teal-700 border-2 border-teal-700 font-bold py-3 rounded-lg hover:bg-teal-50 transition-colors flex items-center justify-center gap-2">
@@ -167,6 +172,8 @@ export default function MissionTracking() {
           </form>
         )}
       </div>
+
+      {chatOpen && <ChatPanel missionId={mission.id} onClose={() => setChatOpen(false)} />}
     </div>
   );
 }

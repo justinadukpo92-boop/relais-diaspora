@@ -5,6 +5,7 @@ import {
   MISSION_STATUS_LABELS, MISSION_STAGES, formatXof,
   type MissionDetail,
 } from '../lib/api';
+import ChatPanel from '../components/ChatPanel';
 
 const NEXT_LABELS: Record<string, string> = {
   in_progress: 'Marquer en cours',
@@ -23,6 +24,7 @@ export default function IntervenantMission() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const load = () => {
     api<MissionDetail>(`/missions/${id}`)
@@ -188,6 +190,12 @@ export default function IntervenantMission() {
           {isClosed && (
             <p className="text-center text-sm text-green-700 font-medium">Mission clôturée ✅</p>
           )}
+          <button
+            onClick={() => setChatOpen(true)}
+            className="w-full bg-white text-teal-700 border-2 border-teal-700 font-bold py-3 rounded-lg hover:bg-teal-50 transition-colors flex items-center justify-center gap-2"
+          >
+            <span className="material-symbols-outlined text-[20px]">chat</span> Ouvrir le chat
+          </button>
           <button className="w-full bg-white text-red-500 font-medium py-3 rounded-lg hover:bg-red-50 transition-colors">
             Signaler un problème
           </button>
@@ -208,6 +216,8 @@ export default function IntervenantMission() {
           </div>
         )}
       </div>
+
+      {chatOpen && <ChatPanel missionId={mission.id} onClose={() => setChatOpen(false)} />}
     </div>
   );
 }
