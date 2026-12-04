@@ -215,3 +215,11 @@
 - **`ReviewForm.tsx`** : notation 5 étoiles + commentaire → `POST /missions/{id}/review` ; une fois par partie (filtré par `author_id`) ; affichage de l'avis existant.
 - Intégré aux deux écrans mission (client + intervenant). Types `Payment`/`Review`/`PAYMENT_STATUS_LABELS` ajoutés.
 - `tsc` + `eslint` propres. Endpoints back J6 du binôme en cours — UI dégradée proprement en attendant.
+
+## J7 — Front : appel, hors connexion, accessibilité (anticipé)
+
+### Fait
+- **`CallPanel.tsx`** : écran d'appel plein écran — `POST /missions/{id}/call-token` → session LiveKit (token/url/expires_at affichés), états idle→calling→active→error, chrono, raccrocher. Le flux audio/vidéo WebRTC passera par `livekit-client` quand le back du binôme sera livré (contrat déjà respecté).
+- **Hors connexion** : `OfflineBanner` globale dans `App.tsx` — `navigator.onLine` + events `online`/`offline`, bannière amber `role="alert"`.
+- **Accessibilité** : `aria-label` sur les boutons icône, `lang="fr"` déjà présent.
+- **Build prod validé** : `npm run build` OK — PWA `sw.js` + workbox générés (node_modules avait été corrompu par des installs parallèles → réinstall propre).
