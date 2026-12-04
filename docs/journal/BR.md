@@ -207,3 +207,11 @@
 - **Vérifié en réel** : chaîne complète request #2 → offre #2 → accept → mission #2 `assigned` via API ; tsc + eslint propres.
 - **Chat UI** `frontend/src/components/ChatPanel.tsx` : fil de messages (bulles Expediteur), polling 5s en attendant Reverb, envoi `POST /missions/{id}/messages`, gestion du **422 anti-contact** (bandeau « coordonnées détectées, message non envoyé ni enregistré » = l'avertissement J5). Intégré aux écrans mission client + intervenant. Dégradation propre : liste vide si le back n'est pas encore livré (endpoints actuellement 404 — normal, binôme en cours).
 - **Écran alertes back-office** `ResponsableDashboard.tsx` : file des alertes anti-contact (`GET /admin/alerts`, `POST /{id}/handle`), litiges (`GET /admin/disputes`), validation intervenants (`GET /admin/intervenants`, `POST /{id}/validate` decision validate/reject). Compteurs réels, accès réservé responsable/admin. `Promise.allSettled` pour ne pas casser si le back n'est pas encore livré.
+
+## J6 — Front : paiement, confirmation, litige (anticipé)
+
+### Fait
+- **`PaymentSection.tsx`** : affichage statut du séquestre (8 états : initiated → awaiting_funds → escrowed → payout_sent → awaiting_confirmation → closed / disputed / refunded), bouton « Procéder au paiement » (`POST /payments` {mission_id, amount_xof} — montant vérifié serveur = prix offre), formulaire litige (`POST /payments/{id}/dispute` {reason}) avec motif, états désactivés selon le statut.
+- **`ReviewForm.tsx`** : notation 5 étoiles + commentaire → `POST /missions/{id}/review` ; une fois par partie (filtré par `author_id`) ; affichage de l'avis existant.
+- Intégré aux deux écrans mission (client + intervenant). Types `Payment`/`Review`/`PAYMENT_STATUS_LABELS` ajoutés.
+- `tsc` + `eslint` propres. Endpoints back J6 du binôme en cours — UI dégradée proprement en attendant.
