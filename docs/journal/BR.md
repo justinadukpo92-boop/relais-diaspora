@@ -188,3 +188,17 @@
 - Réviser `openapi.yaml` : ajouter endpoints offres/missions/avis/litiges/auth/back-office.
 - Faire valider les 5 hypothèses par le binôme.
 - Exporter MCD/MLD en PDF pour le dossier jury.
+
+## J5 — Front-end (inversion des rôles : moi = front)
+
+### Fait
+- **Client API** `frontend/src/lib/api.ts` : wrapper `fetch` sur `/api/v1`, token Sanctum en `localStorage`, en-tête `Authorization: Bearer`, gestion 401 (purge session), `ApiError` avec erreurs de validation Laravel, `homeForRole()` (client→/home, intervenant→/intervenant, responsable/admin→/responsable).
+- **Login réel** `frontend/src/pages/Login.tsx` : flux email+password → `POST /auth/login` → saisie OTP 6 chiffres → `POST /auth/verify-otp` → `setSession` → redirection par rôle. Affichage du code OTP en dev (`otp` renvoyé par l'API simulée), états loading/erreur, bouton retour.
+- **Proxy Vite** `vite.config.ts` : `/api` → `http://localhost:8080` (nginx OWASP ModSecurity DetectionOnly → Laravel).
+- **Vérifié en réel** : `client@relais.demo` et `intervenant@relais.demo` (mdp `password`) → login → OTP → token → `GET /auth/me` ✅ via proxy Vite ET via nginx direct. Stack Docker relancée (image OWASP ~400 Mo téléchargée, WAF opérationnel).
+- **Seeders** : comptes démo créés en base (un `db:seed` a buté sur contrainte `phone` unique avec d'anciens users de test — contourné sans perte de données ; le seeder n'est pas idempotent, à corriger si besoin).
+
+### À faire (suite J5)
+- Brancher les écrans Home/NewRequest/MissionTracking/Intervenant* sur les vrais endpoints.
+- Interface chat (en attendant les endpoints du binôme : `GET/POST /missions/{id}/messages`).
+- Avertissements anti-contact + écran alertes.
