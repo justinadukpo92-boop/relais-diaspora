@@ -141,6 +141,36 @@ export function formatXof(amount?: number | null): string {
   return `${amount.toLocaleString('fr-FR')} FCFA`;
 }
 
+// ---------- Types back-office (admin) ----------
+
+export interface Alert {
+  id: number;
+  user_id: number;
+  mission_id: number | null;
+  reason: string;
+  snippet?: string | null;
+  status: 'open' | 'handled';
+  created_at: string;
+}
+
+export interface Dispute {
+  id: number;
+  payment_id: number;
+  opened_by: number;
+  reason: string;
+  decision?: string | null;
+  decided_by?: number | null;
+  decided_at?: string | null;
+}
+
+export interface AdminIntervenant {
+  id: number;
+  user_id: number;
+  name: string;
+  doc_ref?: string | null;
+  validated_at?: string | null;
+}
+
 export class ApiError extends Error {
   status: number;
   errors?: Record<string, string[]>;
