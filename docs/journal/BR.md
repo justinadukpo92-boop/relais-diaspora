@@ -202,3 +202,6 @@
 - Brancher les écrans Home/NewRequest/MissionTracking/Intervenant* sur les vrais endpoints.
 - Interface chat (en attendant les endpoints du binôme : `GET/POST /missions/{id}/messages`).
 - Avertissements anti-contact + écran alertes.
+- **Écrans branchés sur l'API** : Home (demandes+missions réelles, logout), NewRequest (POST /requests 4 types), MissionTracking `/mission/:id` (timeline steps + code de remise → confirm paiement), IntervenantHome (demandes publiées + POST offre + mes missions), IntervenantMission `/intervenant-mission/:id` (transitions d'étapes, preuve note, code remise affiché, confirmation fonds).
+- **Types TS** ajoutés dans `api.ts` (ServiceRequest, Mission, Offer, MissionStep, labels FR).
+- **Vérifié en réel** : chaîne complète request #2 → offre #2 → accept → mission #2 `assigned` via API ; tsc + eslint propres.
