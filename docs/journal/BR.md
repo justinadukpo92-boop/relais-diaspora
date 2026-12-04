@@ -188,3 +188,38 @@
 - Réviser `openapi.yaml` : ajouter endpoints offres/missions/avis/litiges/auth/back-office.
 - Faire valider les 5 hypothèses par le binôme.
 - Exporter MCD/MLD en PDF pour le dossier jury.
+
+## J5 — Front-end (inversion des rôles : moi = front)
+
+### Fait
+- **Client API** `frontend/src/lib/api.ts` : wrapper `fetch` sur `/api/v1`, token Sanctum en `localStorage`, en-tête `Authorization: Bearer`, gestion 401 (purge session), `ApiError` avec erreurs de validation Laravel, `homeForRole()` (client→/home, intervenant→/intervenant, responsable/admin→/responsable).
+- **Login réel** `frontend/src/pages/Login.tsx` : flux email+password → `POST /auth/login` → saisie OTP 6 chiffres → `POST /auth/verify-otp` → `setSession` → redirection par rôle. Affichage du code OTP en dev (`otp` renvoyé par l'API simulée), états loading/erreur, bouton retour.
+- **Proxy Vite** `vite.config.ts` : `/api` → `http://localhost:8080` (nginx OWASP ModSecurity DetectionOnly → Laravel).
+- **Vérifié en réel** : `client@relais.demo` et `intervenant@relais.demo` (mdp `password`) → login → OTP → token → `GET /auth/me` ✅ via proxy Vite ET via nginx direct. Stack Docker relancée (image OWASP ~400 Mo téléchargée, WAF opérationnel).
+- **Seeders** : comptes démo créés en base (un `db:seed` a buté sur contrainte `phone` unique avec d'anciens users de test — contourné sans perte de données ; le seeder n'est pas idempotent, à corriger si besoin).
+
+### À faire (suite J5)
+- Brancher les écrans Home/NewRequest/MissionTracking/Intervenant* sur les vrais endpoints.
+- Interface chat (en attendant les endpoints du binôme : `GET/POST /missions/{id}/messages`).
+- Avertissements anti-contact + écran alertes.
+- **Écrans branchés sur l'API** : Home (demandes+missions réelles, logout), NewRequest (POST /requests 4 types), MissionTracking `/mission/:id` (timeline steps + code de remise → confirm paiement), IntervenantHome (demandes publiées + POST offre + mes missions), IntervenantMission `/intervenant-mission/:id` (transitions d'étapes, preuve note, code remise affiché, confirmation fonds).
+- **Types TS** ajoutés dans `api.ts` (ServiceRequest, Mission, Offer, MissionStep, labels FR).
+- **Vérifié en réel** : chaîne complète request #2 → offre #2 → accept → mission #2 `assigned` via API ; tsc + eslint propres.
+- **Chat UI** `frontend/src/components/ChatPanel.tsx` : fil de messages (bulles Expediteur), polling 5s en attendant Reverb, envoi `POST /missions/{id}/messages`, gestion du **422 anti-contact** (bandeau « coordonnées détectées, message non envoyé ni enregistré » = l'avertissement J5). Intégré aux écrans mission client + intervenant. Dégradation propre : liste vide si le back n'est pas encore livré (endpoints actuellement 404 — normal, binôme en cours).
+- **Écran alertes back-office** `ResponsableDashboard.tsx` : file des alertes anti-contact (`GET /admin/alerts`, `POST /{id}/handle`), litiges (`GET /admin/disputes`), validation intervenants (`GET /admin/intervenants`, `POST /{id}/validate` decision validate/reject). Compteurs réels, accès réservé responsable/admin. `Promise.allSettled` pour ne pas casser si le back n'est pas encore livré.
+
+## J6 — Front : paiement, confirmation, litige (anticipé)
+
+### Fait
+- **`PaymentSection.tsx`** : affichage statut du séquestre (8 états : initiated → awaiting_funds → escrowed → payout_sent → awaiting_confirmation → closed / disputed / refunded), bouton « Procéder au paiement » (`POST /payments` {mission_id, amount_xof} — montant vérifié serveur = prix offre), formulaire litige (`POST /payments/{id}/dispute` {reason}) avec motif, états désactivés selon le statut.
+- **`ReviewForm.tsx`** : notation 5 étoiles + commentaire → `POST /missions/{id}/review` ; une fois par partie (filtré par `author_id`) ; affichage de l'avis existant.
+- Intégré aux deux écrans mission (client + intervenant). Types `Payment`/`Review`/`PAYMENT_STATUS_LABELS` ajoutés.
+- `tsc` + `eslint` propres. Endpoints back J6 du binôme en cours — UI dégradée proprement en attendant.
+
+## J7 — Front : appel, hors connexion, accessibilité (anticipé)
+
+### Fait
+- **`CallPanel.tsx`** : écran d'appel plein écran — `POST /missions/{id}/call-token` → session LiveKit (token/url/expires_at affichés), états idle→calling→active→error, chrono, raccrocher. Le flux audio/vidéo WebRTC passera par `livekit-client` quand le back du binôme sera livré (contrat déjà respecté).
+- **Hors connexion** : `OfflineBanner` globale dans `App.tsx` — `navigator.onLine` + events `online`/`offline`, bannière amber `role="alert"`.
+- **Accessibilité** : `aria-label` sur les boutons icône, `lang="fr"` déjà présent.
+- **Build prod validé** : `npm run build` OK — PWA `sw.js` + workbox générés (node_modules avait été corrompu par des installs parallèles → réinstall propre).
