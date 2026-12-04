@@ -8,6 +8,7 @@ import {
 import ChatPanel from '../components/ChatPanel';
 import PaymentSection from '../components/PaymentSection';
 import ReviewForm from '../components/ReviewForm';
+import CallPanel from '../components/CallPanel';
 
 const NEXT_LABELS: Record<string, string> = {
   in_progress: 'Marquer en cours',
@@ -27,6 +28,7 @@ export default function IntervenantMission() {
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [callOpen, setCallOpen] = useState(false);
 
   const load = () => {
     api<MissionDetail>(`/missions/${id}`)
@@ -205,6 +207,12 @@ export default function IntervenantMission() {
           >
             <span className="material-symbols-outlined text-[20px]">chat</span> Ouvrir le chat
           </button>
+          <button
+            onClick={() => setCallOpen(true)}
+            className="w-full bg-white text-teal-700 border-2 border-teal-700 font-bold py-3 rounded-lg hover:bg-teal-50 transition-colors flex items-center justify-center gap-2"
+          >
+            <span className="material-symbols-outlined text-[20px]">call</span> Appeler le client
+          </button>
           <button className="w-full bg-white text-red-500 font-medium py-3 rounded-lg hover:bg-red-50 transition-colors">
             Signaler un problème
           </button>
@@ -235,6 +243,7 @@ export default function IntervenantMission() {
       </div>
 
       {chatOpen && <ChatPanel missionId={mission.id} onClose={() => setChatOpen(false)} />}
+      {callOpen && <CallPanel missionId={mission.id} onClose={() => setCallOpen(false)} />}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
 import ChatPanel from '../components/ChatPanel';
 import PaymentSection from '../components/PaymentSection';
 import ReviewForm from '../components/ReviewForm';
+import CallPanel from '../components/CallPanel';
 
 const STAGE_LABELS: Record<string, string> = {
   assigned: 'Mission assignée',
@@ -27,6 +28,7 @@ export default function MissionTracking() {
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [callOpen, setCallOpen] = useState(false);
 
   const load = () => {
     api<MissionDetail>(`/missions/${id}`)
@@ -152,7 +154,10 @@ export default function MissionTracking() {
           >
             <span className="material-symbols-outlined text-[20px]">chat</span> Ouvrir le chat
           </button>
-          <button className="w-full bg-white text-teal-700 border-2 border-teal-700 font-bold py-3 rounded-lg hover:bg-teal-50 transition-colors flex items-center justify-center gap-2">
+          <button
+            onClick={() => setCallOpen(true)}
+            className="w-full bg-white text-teal-700 border-2 border-teal-700 font-bold py-3 rounded-lg hover:bg-teal-50 transition-colors flex items-center justify-center gap-2"
+          >
             <span className="material-symbols-outlined text-[20px]">call</span> Appeler l'intervenant
           </button>
         </div>
@@ -191,6 +196,7 @@ export default function MissionTracking() {
       </div>
 
       {chatOpen && <ChatPanel missionId={mission.id} onClose={() => setChatOpen(false)} />}
+      {callOpen && <CallPanel missionId={mission.id} onClose={() => setCallOpen(false)} />}
     </div>
   );
 }
