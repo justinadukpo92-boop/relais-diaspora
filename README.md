@@ -29,9 +29,18 @@ PWA pour la diaspora : commander, suivre et payer (simulé) des courses et servi
 
 ## Lancement
 
+### Back-end (API Laravel, PostgreSQL, Redis)
 ```bash
-docker compose up 
+docker compose up
 ```
+
+### Front-end (PWA React)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+*(Le front-end tournera sur http://localhost:5173)*
 
 ## Comptes de démonstration
 
@@ -49,10 +58,10 @@ Seed : `docker compose exec api php artisan migrate:fresh --seed`
 
 ## Structure
 
+```text
 docs/
   conception/     Modélisation, contrat API, diagrammes d'états
   ux/             Personas, parcours, maquettes
   journal/        Journal de bord individuel
   architecture/   Schéma Docker, ADR
-
-  ```
+```
