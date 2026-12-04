@@ -14,9 +14,9 @@ function App() {
         <Route path="/" element={<Login />} />
         <Route path="/home" element={<Home />} />
         <Route path="/new-request" element={<NewRequest />} />
-        <Route path="/mission" element={<MissionTracking />} />
+        <Route path="/mission/:id" element={<MissionTracking />} />
         <Route path="/intervenant" element={<IntervenantHome />} />
-        <Route path="/intervenant-mission" element={<IntervenantMission />} />
+        <Route path="/intervenant-mission/:id" element={<IntervenantMission />} />
         <Route path="/responsable" element={<ResponsableDashboard />} /> {/* <-- Nouvelle route */}
       </Routes>
     </BrowserRouter>

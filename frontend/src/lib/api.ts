@@ -48,6 +48,99 @@ export function homeForRole(role: User['role']): string {
   }
 }
 
+// ---------- Types metier (contrat openapi.yaml) ----------
+
+export type RequestType = 'course' | 'service' | 'maison' | 'construction';
+
+export interface ServiceRequest {
+  id: number;
+  client_id: number;
+  type: RequestType;
+  title: string;
+  description: string;
+  budget_xof: number;
+  location?: string | null;
+  deadline?: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface Offer {
+  id: number;
+  request_id: number;
+  intervenant_id: number;
+  price_xof: number;
+  delay_hours: number;
+  message?: string | null;
+  status: 'pending' | 'accepted' | 'rejected';
+}
+
+export interface MissionStep {
+  id: number;
+  mission_id: number;
+  status: string;
+  note?: string | null;
+  photo_path?: string | null;
+  recorded_at: string;
+}
+
+export interface Mission {
+  id: number;
+  request_id: number;
+  offer_id: number;
+  status: string;
+  created_at: string;
+  request?: { id: number; client_id: number; title: string; type: RequestType };
+  offer?: { id: number; intervenant?: { id: number; name: string }; price_xof?: number };
+}
+
+export interface MissionDetail extends Mission {
+  steps: MissionStep[];
+  payment?: { id: number; status: string; amount_xof?: number } | null;
+  reviews?: unknown[];
+  counterparty?: { name: string; rating_avg: number | null; missions_completed: number } | null;
+}
+
+// Libelles FR des statuts
+export const REQUEST_TYPE_LABELS: Record<RequestType, string> = {
+  course: 'Course',
+  service: 'Service',
+  maison: 'Maison',
+  construction: 'Construction',
+};
+
+export const REQUEST_STATUS_LABELS: Record<string, string> = {
+  published: 'Publiée',
+  in_progress: 'En cours',
+  completed: 'Terminée',
+  cancelled: 'Annulée',
+};
+
+export const MISSION_STATUS_LABELS: Record<string, string> = {
+  assigned: 'Assignée',
+  in_progress: 'En cours',
+  proof_deposited: 'Preuve déposée',
+  in_route: 'En route',
+  delivered: 'Livrée',
+  confirmed: 'Confirmée',
+  payout_sent: 'Paiement envoyé',
+  closed: 'Clôturée',
+  cancelled: 'Annulée',
+};
+
+export const MISSION_STAGES = [
+  'assigned',
+  'in_progress',
+  'proof_deposited',
+  'in_route',
+  'delivered',
+] as const;
+
+export function formatXof(amount?: number | null): string {
+  if (amount === undefined || amount === null) return '—';
+  return `${amount.toLocaleString('fr-FR')} FCFA`;
+}
+
 export class ApiError extends Error {
   status: number;
   errors?: Record<string, string[]>;
