@@ -22,9 +22,17 @@ services:
       MODSEC_RULE_ENGINE: On
     ports:
       - "8080:8080"
+    # L'image owasp/modsecurity-crs teste le port 80 en healthcheck —
+    # elle écoute sur 8080 : on remplace par un check réel.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     volumes:
       - ./docker/nginx/default.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
-      - ./front/dist:/var/www/pwa:ro   # build PWA du binôme (React/Vite)
+      - ./frontend/dist:/var/www/pwa:ro   # build PWA du binôme (React/Vite)
     networks:
       - edge
       - app
