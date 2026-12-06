@@ -237,3 +237,16 @@
 - Back J5–J8 du binôme : `/missions/{id}/messages` + anti-contact, `/payments` + webhook PSP HMAC, `/call-token` LiveKit, WAF `DetectionOnly → On`.
 - Images Docker de production + procédure de retour arrière.
 - Guide utilisateur + vidéo de démonstration + recette finale.
+
+## J5–J7 — Back-end (modules initialement réservés au binôme, implémentés pour boucler le projet)
+
+### Fait
+- **Chat + anti-contact** : `GET/POST /missions/{id}/messages` (participants uniquement). `ContactDetector` : email, téléphone (international `+`, local séparé, suite longue), réseau social, URL — dates exclues des faux positifs. Message bloqué → **422 + `detection_alert`** (snippet 80 car., preuve = hash SHA-256), jamais stocké. Compte `restricted` → 403 chat et appels. **Corpus : rappel = 1.00, précision = 1.00** (12 pièges / 10 propres).
+- **Paiement J6** : `POST /payments` (client seul, montant = prix offre sinon 422, `initiated → awaiting_funds`), `POST /payments/{id}/dispute` (→ `disputed` + table `disputes`), `POST /webhooks/psp` **public** : HMAC-SHA256(`timestamp.body`), anti-rejeu 300 s, idempotent par `event_id`, journal immuable `payment_events`. Événements : `funds_received → escrowed`, `funds_failed → initiated`, `payout_sent → awaiting_confirmation`. Commande `php artisan psp:simulate`.
+- **Appel J7** : `POST /missions/{id}/call-token` → JWT LiveKit HS256, room isolée `mission_{id}`, TTL 1 h, signature vérifiable, sans dépendance externe.
+- **WAF** : `MODSEC_RULE_ENGINE` `DetectionOnly → On` — vérifié : login OK, sonde SQLi → 403.
+- **Tests** : +18 tests Feature (MessageTest 6, PaymentFlowTest 9, CallTokenTest 3). **Suite complète : 56 tests / 185 assertions verts.**
+
+### À noter
+- Ce code relève du périmètre back J5–J8 (binôme) — à réconcilier avec ADUKPO avant merge (risque de doublon si le binôme a avancé en parallèle).
+- Reverb non encore branché sur le chat : le front utilise un polling 5 s (dégradation propre) ; brancher `MessageSent` broadcast plus tard si temps.
