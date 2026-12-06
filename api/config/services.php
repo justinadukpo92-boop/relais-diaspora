@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    // PSP simulé (J6) — signature HMAC-SHA256 des webhooks
+    'psp' => [
+        'webhook_secret' => env('PSP_WEBHOOK_SECRET', 'dev-psp-secret'),
+        'simulate_url' => env('PSP_SIMULATE_URL', 'http://nginx/api/v1/webhooks/psp'),
+    ],
+
+    // LiveKit (J7) — jetons d'appel mission_{id}
+    'livekit' => [
+        'url' => env('LIVEKIT_URL', 'ws://localhost:7880'),
+        'api_key' => env('LIVEKIT_API_KEY'),
+        'api_secret' => env('LIVEKIT_API_SECRET'),
+    ],
+
 ];
