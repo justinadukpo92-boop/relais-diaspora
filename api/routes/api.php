@@ -37,6 +37,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/missions/{mission}/delivery-code', [MissionController::class, 'deliveryCode']);
         Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
         Route::post('/missions/{mission}/messages', [MessageController::class, 'store']);
+        Route::post('/missions/{mission}/call-token', [MissionController::class, 'callToken']);
 
         Route::post('/payments', [PaymentController::class, 'store']);
         Route::post('/payments/{payment}/dispute', [PaymentController::class, 'dispute']);

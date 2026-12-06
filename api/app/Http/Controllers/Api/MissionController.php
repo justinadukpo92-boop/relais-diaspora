@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\PaymentEvent;
 use App\Models\Review;
 use App\Models\User;
+use App\Support\LiveKitToken;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -146,6 +147,27 @@ class MissionController extends Controller
         $mission->update(['status' => $data['status']]);
 
         return response()->json($step, 201);
+    }
+
+    /**
+     * POST /api/v1/missions/{mission}/call-token — jeton LiveKit (J7).
+     * Participants uniquement ; room isolée `mission_{id}`, TTL 1 h.
+     */
+    public function callToken(Request $request, Mission $mission): JsonResponse
+    {
+        $user = $request->user();
+        $this->authorizeParticipant($mission, $user);
+
+        abort_if($user->status === 'restricted', 403, 'Compte restreint : appels désactivés.');
+
+        $ttl = 3600;
+        $token = LiveKitToken::make('mission_'.$mission->id, 'user_'.$user->id, $ttl);
+
+        return response()->json([
+            'token' => $token,
+            'url' => config('services.livekit.url'),
+            'expires_at' => now()->addSeconds($ttl)->toIso8601String(),
+        ]);
     }
 
     /**

@@ -15,11 +15,11 @@ networks:
 services:
   # ---------- EDGE ----------
   nginx:
-    # WAF ModSecurity + OWASP CRS — mode DetectionOnly (J2) ; blocage prevu J7.
+    # WAF ModSecurity + OWASP CRS — DetectionOnly (J2) puis blocage On (J7).
     image: owasp/modsecurity-crs:4.25.2-nginx-202611300311-lts
     environment:
-      # J2 : detection seule ; J7 : passer a "On" pour bloquer (preuve planning)
-      MODSEC_RULE_ENGINE: DetectionOnly
+      # J7 : blocage actif (preuve planning) — repasser à DetectionOnly pour debug
+      MODSEC_RULE_ENGINE: On
     ports:
       - "8080:8080"
     volumes:
