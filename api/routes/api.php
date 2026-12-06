@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\OfferController;
 use App\Http\Controllers\Api\PaymentController;
@@ -30,6 +31,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/missions/{mission}/cancel', [MissionController::class, 'cancel']);
         Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
         Route::get('/missions/{mission}/delivery-code', [MissionController::class, 'deliveryCode']);
+        Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
+        Route::post('/missions/{mission}/messages', [MessageController::class, 'store']);
 
         // Séquestre initié par le binôme à J6 (simulateur PSP + webhook HMAC).
         Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
