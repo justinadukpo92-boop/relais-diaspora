@@ -223,3 +223,17 @@
 - **Hors connexion** : `OfflineBanner` globale dans `App.tsx` — `navigator.onLine` + events `online`/`offline`, bannière amber `role="alert"`.
 - **Accessibilité** : `aria-label` sur les boutons icône, `lang="fr"` déjà présent.
 - **Build prod validé** : `npm run build` OK — PWA `sw.js` + workbox générés (node_modules avait été corrompu par des installs parallèles → réinstall propre).
+
+## J8 — Recette : tests E2E Playwright
+
+### Fait
+- **Suite E2E** `frontend/e2e/` : 3 specs — `auth.spec.ts` (login OTP complet client + intervenant, mauvais mot de passe), `mission.spec.ts` (accueil → suivi mission, panneau chat, panneau appel sans crash), `offline.spec.ts` (bannière hors connexion J7 via `context.setOffline`).
+- **`auth.setup.ts`** : login UI une fois par rôle → `storageState` (`e2e/.auth/*.json`). Nécessaire car `/auth/login` et `/auth/verify-otp` sont throttlés à 10 req/min — un login par test provoquait des 429.
+- **`playwright.config.ts`** : 3 projets — `setup`, `chromium` (specs auth, session réelle), `client` (specs mission/offline, session stockée).
+- **9 tests verts** sur stack Docker locale (`npm run test:e2e`). `tsc` + `eslint` propres.
+- `.gitignore` : `e2e/.auth/`, `playwright-report/`, `test-results/`.
+
+### Reste pour la livraison J8
+- Back J5–J8 du binôme : `/missions/{id}/messages` + anti-contact, `/payments` + webhook PSP HMAC, `/call-token` LiveKit, WAF `DetectionOnly → On`.
+- Images Docker de production + procédure de retour arrière.
+- Guide utilisateur + vidéo de démonstration + recette finale.
