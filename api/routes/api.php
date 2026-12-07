@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\OfferController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RequestController;
+use App\Http\Controllers\Api\MessageController; // <-- Nouvel import
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -30,6 +31,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/missions/{mission}/cancel', [MissionController::class, 'cancel']);
         Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
         Route::get('/missions/{mission}/delivery-code', [MissionController::class, 'deliveryCode']);
+
+        // --- Routes du Chat (J5) ---
+        Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
+        Route::post('/missions/{mission}/messages', [MessageController::class, 'store']);
 
         // Séquestre initié par le binôme à J6 (simulateur PSP + webhook HMAC).
         Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
