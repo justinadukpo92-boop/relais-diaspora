@@ -91,9 +91,12 @@ export default function Home() {
         );
       })}
 
-      <button onClick={logout} className="block text-center mt-10 text-sm text-gray-500 underline">
-        (Déconnexion)
-      </button>
+      <div className="flex justify-center gap-6 mt-4 text-sm">
+        <Link to="/aide" className="text-teal-700 font-medium">Guide d'utilisation</Link>
+        <button onClick={logout} className="text-gray-500 underline">
+          (Déconnexion)
+        </button>
+      </div>
 
       <Link
         to="/new-request"
