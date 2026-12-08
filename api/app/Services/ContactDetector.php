@@ -7,7 +7,7 @@ class ContactDetector
     // Dictionnaire de mots-clés suspects
     protected array $keywords = [
         'whatsapp', 'whats app', 'telegram', 'signal', 'facebook', 'fb', 
-        'instagram', 'insta', 'snapchat', 'tiktok', 'linkedin'
+        'instagram', 'insta', 'snapchat','snap', 'tiktok', 'linkedin'
     ];
 
     /**
