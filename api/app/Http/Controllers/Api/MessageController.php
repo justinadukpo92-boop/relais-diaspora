@@ -45,14 +45,21 @@ class MessageController extends Controller
         // 1. Analyse du message
         $analysis = $this->detector->analyze($validated['content']);
 
-        // 2. Si des contacts sont détectés, on bloque le message
+               // 2. Si des contacts sont détectés, on bloque le message
         if ($analysis['is_blocked']) {
-            // TODO : Créer une DetectionAlert pour le responsable (étape suivante)
-            
+            // Créer une alerte pour le responsable
+            \App\Models\DetectionAlert::create([
+                'user_id' => $user->id,
+                'mission_id' => $mission->id,
+                'reason' => $analysis['alerts'][0]['type'], // On prend le premier type d'alerte
+                'snippet' => substr($validated['content'], 0, 255), // On garde un extrait
+                'status' => 'open',
+            ]);
+
             return response()->json([
                 'message' => 'Message bloqué : les coordonnées personnelles ne sont pas autorisées.',
                 'alerts' => $analysis['alerts']
-            ], 422); // 422 Unprocessable Entity
+            ], 422);
         }
 
         // 3. Si le message est propre, on l'enregistre

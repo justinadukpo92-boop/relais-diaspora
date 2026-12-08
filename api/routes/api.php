@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\OfferController;
@@ -35,6 +36,10 @@ Route::prefix('v1')->group(function () {
         // --- Routes du Chat (J5) ---
         Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
         Route::post('/missions/{mission}/messages', [MessageController::class, 'store']);
+              
+        // Routes du Back-office Responsable (J5)
+        Route::get('/alerts', [AlertController::class, 'index']);
+        Route::post('/alerts/{alert}/handle', [AlertController::class, 'handle']);
 
         // Séquestre initié par le binôme à J6 (simulateur PSP + webhook HMAC).
         Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
