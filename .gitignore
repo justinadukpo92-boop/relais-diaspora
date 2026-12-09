@@ -1,0 +1,22 @@
+# Dépendances
+node_modules/
+vendor/
+
+# Fichiers d'environnement
+.env
+.env.local
+.env.*.local
+
+# Résultats de tests
+test-results/
+coverage/
+.playwright/
+
+# Fichiers système / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
