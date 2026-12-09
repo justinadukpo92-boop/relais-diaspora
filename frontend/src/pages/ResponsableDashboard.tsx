@@ -16,7 +16,7 @@ export default function ResponsableDashboard() {
 
   const load = () => {
     Promise.allSettled([
-      api<Alert[]>('/admin/alerts?status=open'),
+      api<Alert[]>('/alerts?status=open'),
       api<Dispute[]>('/admin/disputes'),
       api<AdminIntervenant[]>('/admin/intervenants'),
     ]).then(([a, d, i]) => {
@@ -36,7 +36,7 @@ export default function ResponsableDashboard() {
 
   const handleAlert = async (id: number) => {
     try {
-      await api(`/admin/alerts/${id}/handle`, { method: 'POST' });
+      await api(`/alerts/${id}/handle`, { method: 'POST' });
       setAlerts((prev) => prev.filter((a) => a.id !== id));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Erreur réseau.');
