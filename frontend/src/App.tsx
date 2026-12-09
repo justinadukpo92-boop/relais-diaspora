@@ -7,6 +7,7 @@ import MissionTracking from './pages/MissionTracking';
 import IntervenantHome from './pages/IntervenantHome';
 import IntervenantMission from './pages/IntervenantMission';
 import ResponsableDashboard from './pages/ResponsableDashboard';
+import Aide from './pages/Aide';
 
 function OfflineBanner() {
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -45,6 +46,7 @@ function App() {
         <Route path="/intervenant" element={<IntervenantHome />} />
         <Route path="/intervenant-mission/:id" element={<IntervenantMission />} />
         <Route path="/responsable" element={<ResponsableDashboard />} />
+        <Route path="/aide" element={<Aide />} />
       </Routes>
     </BrowserRouter>
   );

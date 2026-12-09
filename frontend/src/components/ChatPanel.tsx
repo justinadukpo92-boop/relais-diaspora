@@ -75,7 +75,9 @@ export default function ChatPanel({ missionId, onClose }: Props) {
       setMessages((prev) => [...prev, msg]);
       setDraft('');
     } catch (err) {
-      if (err instanceof ApiError && err.status === 422) {
+      // 422 sans `errors` = blocage anti-contact (reason/alert_id) ;
+      // 422 avec `errors` = validation Laravel classique.
+      if (err instanceof ApiError && err.status === 422 && !err.errors) {
         setBlocked(err.message || 'Message bloqué : coordonnées personnelles détectées.');
       } else {
         setError(err instanceof Error ? err.message : 'Erreur réseau.');
