@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\PspSimulatorController;
+use App\Http\Controllers\Api\DisputeController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -16,8 +17,6 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
-    
-    // Route publique pour le webhook PSP (le prestataire n'a pas de token)
     Route::post('/webhooks/psp', [WebhookController::class, 'handle']);
 
     // --- Routes protégées ---
@@ -40,16 +39,21 @@ Route::prefix('v1')->group(function () {
         Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
         Route::get('/missions/{mission}/delivery-code', [MissionController::class, 'deliveryCode']);
 
-        // --- Chat ---
+        // Chat
         Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
         Route::post('/missions/{mission}/messages', [MessageController::class, 'store']);
 
-        // --- Back-office ---
+        // Alertes
         Route::get('/alerts', [AlertController::class, 'index']);
         Route::post('/alerts/{alert}/handle', [AlertController::class, 'handle']);
 
-        // --- Paiement ---
+        // Paiement
         Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
         Route::post('/payments/{payment}/simulate-psp', [PspSimulatorController::class, 'initiate']);
+
+        // Litiges (Disputes)
+        Route::post('/payments/{payment}/disputes', [DisputeController::class, 'store']);
+        Route::get('/disputes', [DisputeController::class, 'index']);
+        Route::post('/disputes/{dispute}/resolve', [DisputeController::class, 'resolve']);
     });
 });

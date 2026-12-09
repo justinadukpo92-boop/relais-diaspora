@@ -33,6 +33,7 @@ return new class extends Migration
             $table->foreignId('payment_id')->unique()->constrained('payments');
             $table->foreignId('opened_by')->constrained('users');
             $table->text('reason');
+            $table->string('status', 20)->default('open'); // <-- Ligne ajoutée
             $table->text('decision')->nullable();
             $table->foreignId('decided_by')->nullable()->constrained('users');
             $table->timestamp('decided_at')->nullable();
