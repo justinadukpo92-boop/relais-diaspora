@@ -19,7 +19,7 @@ services:
     image: owasp/modsecurity-crs:4.25.2-nginx-202611300311-lts
     environment:
       # J2 : detection seule ; J7 : passer a "On" pour bloquer (preuve planning)
-      MODSEC_RULE_ENGINE: DetectionOnly
+      MODSEC_RULE_ENGINE: On
     ports:
       - "8080:8080"
     volumes:
