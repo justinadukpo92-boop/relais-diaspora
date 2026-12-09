@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\PspSimulatorController;
 use App\Http\Controllers\Api\DisputeController;
+use App\Http\Controllers\Api\CallController; // <-- Nouvel import
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -42,6 +43,9 @@ Route::prefix('v1')->group(function () {
         // Chat
         Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
         Route::post('/missions/{mission}/messages', [MessageController::class, 'store']);
+
+        // Appel (J7)
+        Route::post('/missions/{mission}/call-token', [CallController::class, 'getToken']);
 
         // Alertes
         Route::get('/alerts', [AlertController::class, 'index']);
