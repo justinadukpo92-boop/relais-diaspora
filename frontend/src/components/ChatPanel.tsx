@@ -115,6 +115,9 @@ export default function ChatPanel({ missionId, onClose }: Props) {
             >
               <p>{m.content}</p>
               <p className={`text-[10px] mt-1 ${isMine(m) ? 'text-teal-100' : 'text-gray-400'}`}>
+                {typeof m.sender === 'object' && m.sender && !isMine(m) && (
+                  <span className="font-medium">{m.sender.name} · </span>
+                )}
                 {new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
