@@ -2,59 +2,34 @@ import { useState } from 'react';
 import { api, ApiError, PAYMENT_STATUS_LABELS, formatXof, type Payment } from '../lib/api';
 
 interface Props {
-  missionId: number;
   payment: Payment | null;
   amountXof: number;
+  canInitiatePayment: boolean;
   onRefresh: () => void;
 }
 
 /**
  * Section paiement — J6 front.
- * - POST /payments : initier le sequestre (montant = prix offre, verifie serveur)
- * - POST /payments/{id}/dispute : ouvrir un litige
+ * - POST /payments/{id}/simulate-psp : simuler le paiement du séquestre
  * Les webhooks PSP sont backend (binome) — le statut se rafraichit par polling parent.
  */
-export default function PaymentSection({ missionId, payment, amountXof, onRefresh }: Props) {
+export default function PaymentSection({ payment, amountXof, canInitiatePayment, onRefresh }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [disputeOpen, setDisputeOpen] = useState(false);
-  const [reason, setReason] = useState('');
 
   const status = payment?.status ?? 'none';
   const statusLabel = PAYMENT_STATUS_LABELS[status] ?? status;
 
-  const canPay = status === 'initiated' || status === 'awaiting_funds';
+  const canPay = canInitiatePayment && payment !== null && (status === 'initiated' || status === 'awaiting_funds');
   const canDispute = payment && !['closed', 'refunded', 'disputed'].includes(status);
 
   const pay = async () => {
+    if (!payment) return;
     setBusy(true); setError(null); setNotice(null);
     try {
-      await api('/payments', {
-        method: 'POST',
-        body: { mission_id: missionId, amount_xof: amountXof },
-      });
-      setNotice('Paiement initié — les fonds sont en cours de séquestre.');
-      onRefresh();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Erreur réseau.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const dispute = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!payment || !reason.trim()) return;
-    setBusy(true); setError(null); setNotice(null);
-    try {
-      await api(`/payments/${payment.id}/dispute`, {
-        method: 'POST',
-        body: { reason: reason.trim() },
-      });
-      setNotice('Litige ouvert — le responsable va examiner.');
-      setDisputeOpen(false);
-      setReason('');
+      await api(`/payments/${payment.id}/simulate-psp`, { method: 'POST' });
+      setNotice('Paiement simulé — actualisation du statut du séquestre.');
       onRefresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Erreur réseau.');
@@ -91,38 +66,18 @@ export default function PaymentSection({ missionId, payment, amountXof, onRefres
           disabled={busy}
           className="w-full bg-teal-700 text-white font-bold py-3 rounded-lg hover:bg-teal-800 disabled:opacity-50"
         >
-          {busy ? 'Paiement…' : 'Procéder au paiement (séquestre)'}
+          {busy ? 'Paiement…' : 'Simuler le paiement (séquestre)'}
         </button>
       )}
 
-      {canDispute && !disputeOpen && (
-        <button
-          onClick={() => setDisputeOpen(true)}
-          className="w-full bg-white text-orange-600 border border-orange-300 font-semibold py-3 rounded-lg hover:bg-orange-50"
-        >
-          Ouvrir un litige
-        </button>
+      {!canInitiatePayment && (status === 'initiated' || status === 'awaiting_funds') && (
+        <p className="text-xs text-gray-500">En attente du paiement du client.</p>
       )}
 
-      {disputeOpen && (
-        <form onSubmit={dispute} className="space-y-3 border-t border-gray-100 pt-3">
-          <textarea
-            rows={3}
-            required
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Décrivez le problème (mission non conforme, retard, etc.)"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-          />
-          <div className="flex gap-2">
-            <button type="submit" disabled={busy} className="flex-1 bg-orange-600 text-white font-semibold py-2 rounded-lg disabled:opacity-50">
-              {busy ? 'Envoi…' : 'Confirmer le litige'}
-            </button>
-            <button type="button" onClick={() => setDisputeOpen(false)} className="px-4 border border-gray-300 rounded-lg text-sm">
-              Annuler
-            </button>
-          </div>
-        </form>
+      {canDispute && (
+        <p className="text-xs text-gray-500">
+          L'ouverture d'un litige sera disponible lorsque l'API de traitement sera intégrée.
+        </p>
       )}
 
       {status === 'disputed' && (
