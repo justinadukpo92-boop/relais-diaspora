@@ -106,9 +106,9 @@ export default function MissionTracking() {
         {notice && <div className="p-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">{notice}</div>}
 
         <PaymentSection
-          missionId={mission.id}
           payment={mission.payment ?? null}
           amountXof={mission.payment?.amount_xof ?? mission.offer?.price_xof ?? 0}
+          canInitiatePayment
           onRefresh={load}
         />
 
