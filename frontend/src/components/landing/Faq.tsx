@@ -1,4 +1,5 @@
 import Reveal from './Reveal';
+import Eyebrow from './Eyebrow';
 
 const FAQS = [
   {
@@ -28,6 +29,7 @@ export default function Faq() {
     <section id="faq" className="bg-white py-16 lg:py-24" aria-labelledby="faq-titre">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <Reveal className="text-center">
+          <Eyebrow>Questions fréquentes</Eyebrow>
           <h2 id="faq-titre" className="font-display text-3xl font-semibold text-pine-900 sm:text-4xl">
             Questions fréquentes
           </h2>

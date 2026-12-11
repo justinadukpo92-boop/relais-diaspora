@@ -1,11 +1,12 @@
 import { Globe2, ShieldAlert, Repeat } from 'lucide-react';
 import Reveal from './Reveal';
+import Eyebrow from './Eyebrow';
 
 const POINTS = [
   {
     icon: Globe2,
     title: 'Être loin ne veut pas dire être absent',
-    text: "Vous habitez à des milliers de kilomètres, mais vos proches ont des besoins concrets : accompagnement, petits travaux, aide à domicile. Sans relais fiable, ces besoins restent sans réponse.",
+    text: "Vous habitez à des milliers de kilomètres, mais vos proches ont des besoins concrets : courses, accompagnement, petits travaux. Sans relais fiable, ces besoins restent sans réponse.",
   },
   {
     icon: ShieldAlert,
@@ -21,23 +22,30 @@ const POINTS = [
 
 export default function Problem() {
   return (
-    <section className="bg-ivory-100 py-16 lg:py-24" aria-labelledby="probleme-titre">
+    <section className="bg-ivory-100 py-20 lg:py-28" aria-labelledby="probleme-titre">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 id="probleme-titre" className="font-display text-3xl font-semibold text-pine-900 sm:text-4xl">
+          <Eyebrow>Le constat</Eyebrow>
+          <h2 id="probleme-titre" className="font-display text-3xl font-semibold tracking-tight text-pine-900 sm:text-4xl">
             Le problème n'est pas le besoin, c'est le relais
           </h2>
-          <p className="mt-4 text-lg text-mute-600">
-            Entre la diaspora et les intervenants locaux, il manque un tiers de confiance
-            qui organise, sécurise et rend compte.
+          <p className="mt-4 text-lg leading-relaxed text-mute-600">
+            Entre la diaspora et les intervenants locaux, il manque un tiers de
+            confiance qui organise, sécurise et rend compte.
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {POINTS.map(({ icon: Icon, title, text }) => (
-            <Reveal key={title} as="article" className="rounded-2xl bg-white p-7 shadow-sm">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-pine-900 text-amber-500">
-                <Icon className="h-6 w-6" aria-hidden="true" />
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          {POINTS.map(({ icon: Icon, title, text }, i) => (
+            <Reveal key={title} as="article" className="relative rounded-2xl bg-white p-8 pt-9">
+              <span
+                className="absolute -top-4 left-7 inline-flex h-8 w-8 items-center justify-center rounded-full bg-pine-900 font-display text-sm font-bold text-amber-500"
+                aria-hidden="true"
+              >
+                {i + 1}
+              </span>
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-ivory-100 text-pine-800">
+                <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <h3 className="mt-5 font-display text-lg font-semibold text-pine-900">{title}</h3>
               <p className="mt-3 leading-relaxed text-mute-600">{text}</p>

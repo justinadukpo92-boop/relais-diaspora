@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Plane, Home } from 'lucide-react';
 import Reveal from './Reveal';
+import Eyebrow from './Eyebrow';
 
 const AUDIENCES = [
   {
@@ -34,6 +35,7 @@ export default function Audiences() {
     <section id="pourqui" className="bg-white py-16 lg:py-24" aria-labelledby="pourqui-titre">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal className="mx-auto max-w-2xl text-center">
+          <Eyebrow>Pour qui</Eyebrow>
           <h2 id="pourqui-titre" className="font-display text-3xl font-semibold text-pine-900 sm:text-4xl">
             Penser pour les deux côtés
           </h2>

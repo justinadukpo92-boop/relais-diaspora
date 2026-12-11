@@ -11,7 +11,7 @@ export default function Reveal({
 }: {
   children: ReactNode;
   className?: string;
-  as?: 'div' | 'section' | 'li' | 'article' | 'details';
+  as?: 'div' | 'section' | 'li' | 'article' | 'details' | 'figure';
 }) {
   const ref = useRef<HTMLElement | null>(null);
 

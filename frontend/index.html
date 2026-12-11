@@ -16,8 +16,26 @@
       content="Une plateforme de mise en relation sécurisée entre la diaspora et les intervenants locaux."
     />
     <meta property="og:locale" content="fr_FR" />
-    <!-- Bibliothèque d'icônes Google (pages métier) -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <meta property="og:image" content="/images/hero.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Icônes Google (pages métier) — non critiques pour la vitrine, chargées sans bloquer le rendu -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

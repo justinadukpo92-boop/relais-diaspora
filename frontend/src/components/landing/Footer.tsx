@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
 
 const COLS = [
   {
@@ -32,13 +32,13 @@ export default function Footer() {
               La diaspora au service des besoins locaux — mise en relation encadrée,
               paiement séquestré, suivi de bout en bout.
             </p>
-            <a
-              href="mailto:contact@relais-diaspora.example"
+            <Link
+              to="/aide"
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-amber-500 transition-colors hover:text-amber-600"
             >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              contact@relais-diaspora.example
-            </a>
+              <CircleHelp className="h-4 w-4" aria-hidden="true" />
+              Besoin d'aide ? Consultez le guide
+            </Link>
           </div>
 
           {COLS.map((col) => (
@@ -64,8 +64,8 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-ivory-50/10 pt-6 text-xs text-ivory-50/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Relais Diaspora. Tous droits réservés.</p>
-          <p>Mentions légales et politique de confidentialité — à compléter avant livraison.</p>
+          <p>© {new Date().getFullYear()} Relais Diaspora — Projet pédagogique Simplon × ADN Golfe 1.</p>
+          <p>Données personnelles et conditions d'utilisation — document à finaliser avant livraison.</p>
         </div>
       </div>
     </footer>

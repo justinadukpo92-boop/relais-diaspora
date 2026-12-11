@@ -7,6 +7,11 @@ export default function FinalCta() {
     <section className="bg-pine-900 py-16 lg:py-24" aria-labelledby="cta-titre">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
         <Reveal>
+          <p className="mb-4 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-500">
+            <span className="h-px w-8 bg-amber-500" aria-hidden="true" />
+            Prêt à commencer ?
+            <span className="h-px w-8 bg-amber-500" aria-hidden="true" />
+          </p>
           <h2 id="cta-titre" className="font-display text-3xl font-semibold text-ivory-50 sm:text-4xl">
             Un besoin à confier ? Une compétence à partager ?
           </h2>

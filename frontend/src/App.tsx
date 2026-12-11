@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Login from './pages/Login';
-import Home from './pages/Home';
-import NewRequest from './pages/NewRequest';
-import MissionTracking from './pages/MissionTracking';
-import IntervenantHome from './pages/IntervenantHome';
-import IntervenantMission from './pages/IntervenantMission';
-import ResponsableDashboard from './pages/ResponsableDashboard';
-import Aide from './pages/Aide';
 import Landing from './pages/Landing';
-import Register from './pages/Register';
+
+// Routes métier chargées à la demande : la vitrine ne paie pas leur poids.
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Home = lazy(() => import('./pages/Home'));
+const NewRequest = lazy(() => import('./pages/NewRequest'));
+const MissionTracking = lazy(() => import('./pages/MissionTracking'));
+const IntervenantHome = lazy(() => import('./pages/IntervenantHome'));
+const IntervenantMission = lazy(() => import('./pages/IntervenantMission'));
+const ResponsableDashboard = lazy(() => import('./pages/ResponsableDashboard'));
+const Aide = lazy(() => import('./pages/Aide'));
 
 function OfflineBanner() {
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -40,6 +42,7 @@ function App() {
   return (
     <BrowserRouter>
       <OfflineBanner />
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -52,6 +55,7 @@ function App() {
         <Route path="/responsable" element={<ResponsableDashboard />} />
         <Route path="/aide" element={<Aide />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
