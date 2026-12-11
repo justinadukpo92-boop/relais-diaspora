@@ -5,13 +5,22 @@ use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\OfferController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RequestController;
+use App\Http\Controllers\Api\MessageController;
+use App\Http\Controllers\Api\AlertController;
+use App\Http\Controllers\Api\WebhookController;
+use App\Http\Controllers\Api\PspSimulatorController;
+use App\Http\Controllers\Api\DisputeController;
+use App\Http\Controllers\Api\CallController; // <-- Nouvel import
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    // --- Routes publiques ---
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
+    Route::post('/webhooks/psp', [WebhookController::class, 'handle']);
 
+    // --- Routes protégées ---
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -31,7 +40,24 @@ Route::prefix('v1')->group(function () {
         Route::post('/missions/{mission}/steps', [MissionController::class, 'storeStep']);
         Route::get('/missions/{mission}/delivery-code', [MissionController::class, 'deliveryCode']);
 
-        // Séquestre initié par le binôme à J6 (simulateur PSP + webhook HMAC).
+        // Chat
+        Route::get('/missions/{mission}/messages', [MessageController::class, 'index']);
+        Route::post('/missions/{mission}/messages', [MessageController::class, 'store']);
+
+        // Appel (J7)
+        Route::post('/missions/{mission}/call-token', [CallController::class, 'getToken']);
+
+        // Alertes
+        Route::get('/alerts', [AlertController::class, 'index']);
+        Route::post('/alerts/{alert}/handle', [AlertController::class, 'handle']);
+
+        // Paiement
         Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
+        Route::post('/payments/{payment}/simulate-psp', [PspSimulatorController::class, 'initiate']);
+
+        // Litiges (Disputes)
+        Route::post('/payments/{payment}/disputes', [DisputeController::class, 'store']);
+        Route::get('/disputes', [DisputeController::class, 'index']);
+        Route::post('/disputes/{dispute}/resolve', [DisputeController::class, 'resolve']);
     });
 });
