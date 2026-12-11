@@ -13,6 +13,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    { name: 'mission-setup', testMatch: /mission\.setup\.ts/ },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
@@ -25,7 +26,7 @@ export default defineConfig({
         storageState: './e2e/.auth/client.json',
       },
       testMatch: /(mission|offline)\.spec\.ts/,
-      dependencies: ['setup'],
+      dependencies: ['setup', 'mission-setup'],
     },
   ],
   webServer: {
