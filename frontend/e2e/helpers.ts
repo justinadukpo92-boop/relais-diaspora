@@ -6,7 +6,7 @@ import { expect, Page } from '@playwright/test';
  */
 
 export async function login(page: Page, email: string, password = 'password') {
-  await page.goto('/');
+  await page.goto('/login');
   await page.getByPlaceholder('Adresse email').fill(email);
   await page.getByPlaceholder('Mot de passe').fill(password);
   await page.getByRole('button', { name: 'Recevoir le code OTP' }).click();
