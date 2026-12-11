@@ -8,6 +8,7 @@ const Register = lazy(() => import('./pages/Register'));
 const Home = lazy(() => import('./pages/Home'));
 const NewRequest = lazy(() => import('./pages/NewRequest'));
 const MissionTracking = lazy(() => import('./pages/MissionTracking'));
+const RequestDetail = lazy(() => import('./pages/RequestDetail'));
 const IntervenantHome = lazy(() => import('./pages/IntervenantHome'));
 const IntervenantMission = lazy(() => import('./pages/IntervenantMission'));
 const ResponsableDashboard = lazy(() => import('./pages/ResponsableDashboard'));
@@ -50,6 +51,7 @@ function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/new-request" element={<NewRequest />} />
         <Route path="/mission/:id" element={<MissionTracking />} />
+        <Route path="/request/:id" element={<RequestDetail />} />
         <Route path="/intervenant" element={<IntervenantHome />} />
         <Route path="/intervenant-mission/:id" element={<IntervenantMission />} />
         <Route path="/responsable" element={<ResponsableDashboard />} />

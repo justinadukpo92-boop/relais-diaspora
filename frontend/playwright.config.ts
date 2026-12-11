@@ -30,6 +30,12 @@ export default defineConfig({
       testMatch: /(mission|offline)\.spec\.ts/,
       dependencies: ['setup', 'mission-setup'],
     },
+    {
+      // Enregistrement vidéo démo J8 — skipped sauf si DEMO_VIDEO=1.
+      name: 'demo',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /demo-record\.spec\.ts/,
+    },
   ],
   webServer: {
     command: 'npm run dev',

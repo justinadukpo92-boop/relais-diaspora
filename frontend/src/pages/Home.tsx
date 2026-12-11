@@ -85,9 +85,9 @@ export default function Home() {
             {inner}
           </Link>
         ) : (
-          <div key={req.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-3">
+          <Link key={req.id} to={`/request/${req.id}`} className="block bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-3 hover:shadow-md transition-shadow">
             {inner}
-          </div>
+          </Link>
         );
       })}
 
