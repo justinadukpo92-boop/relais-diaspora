@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /home
+Disallow: /new-request
+Disallow: /mission/
+Disallow: /intervenant
+Disallow: /responsable
+

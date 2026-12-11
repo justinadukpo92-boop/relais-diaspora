@@ -1,1 +1,69 @@
 @import "tailwindcss";
+
+@theme {
+  /* Palette Relais Diaspora — landing vitrine */
+  --color-pine-950: #0a2b2c;
+  --color-pine-900: #0f3d3e;
+  --color-pine-800: #155049;
+  --color-pine-700: #1d6560;
+  --color-amber-500: #e8a33d;
+  --color-amber-600: #c9821f;
+  --color-amber-700: #9a6416;
+  --color-ivory-50: #f7f5f0;
+  --color-ivory-100: #efece3;
+  --color-ink-900: #1f2937;
+  --color-mute-600: #4b5563;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Sora Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Focus visible cohérent sur toute la landing */
+.landing :focus-visible {
+  outline: 3px solid var(--color-amber-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.landing section[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* Apparition au scroll — la classe .reveal n'est ajoutée que par JS
+   (IntersectionObserver) : sans JavaScript le contenu reste visible. */
+@keyframes landing-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.landing .reveal {
+  opacity: 0;
+}
+
+.landing .reveal.is-visible {
+  animation: landing-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .reveal {
+    opacity: 1;
+  }
+  .landing .reveal.is-visible {
+    animation: none;
+  }
+}

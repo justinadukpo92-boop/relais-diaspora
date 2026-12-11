@@ -3,7 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
-  retries: process.env.CI ? 1 : 0,
+  // Les endpoints auth sont throttlés à 10 req/min : une suite complète peut
+  // dépasser la fenêtre → 1 retry absorbe le 429 occasionnel.
+  retries: 1,
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
