@@ -3,7 +3,7 @@ import type { User } from '../lib/api';
 
 interface Props {
   role: User['role'];
-  active: 'home' | 'missions' | 'profile';
+  active: 'home' | 'missions' | 'profits' | 'profile';
 }
 
 export default function BottomNavigation({ role, active }: Props) {
@@ -12,6 +12,7 @@ export default function BottomNavigation({ role, active }: Props) {
   const links = [
     { key: 'home', path: homePath, label: homeLabel, icon: 'home' },
     { key: 'missions', path: '/missions', label: 'Mes missions', icon: 'assignment' },
+    { key: 'profits', path: '/profits', label: 'Revenus', icon: 'account_balance_wallet' },
     { key: 'profile', path: '/profil', label: 'Profil', icon: 'person' },
   ] as const;
 

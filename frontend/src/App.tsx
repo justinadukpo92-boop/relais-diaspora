@@ -13,6 +13,9 @@ const IntervenantHome = lazy(() => import('./pages/IntervenantHome'));
 const IntervenantMission = lazy(() => import('./pages/IntervenantMission'));
 const ResponsableDashboard = lazy(() => import('./pages/ResponsableDashboard'));
 const Aide = lazy(() => import('./pages/Aide'));
+const Missions = lazy(() => import('./pages/Missions'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Profits = lazy(() => import('./pages/Profits'));
 
 function OfflineBanner() {
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -56,6 +59,9 @@ function App() {
         <Route path="/intervenant-mission/:id" element={<IntervenantMission />} />
         <Route path="/responsable" element={<ResponsableDashboard />} />
         <Route path="/aide" element={<Aide />} />
+        <Route path="/missions" element={<Missions />} />
+        <Route path="/profil" element={<Profile />} />
+        <Route path="/profits" element={<Profits />} />
       </Routes>
       </Suspense>
     </BrowserRouter>

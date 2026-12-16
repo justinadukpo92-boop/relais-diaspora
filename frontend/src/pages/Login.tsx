@@ -134,6 +134,24 @@ export default function Login() {
       )}
 
       <p className="text-xs text-gray-400 mt-8">Comptes démo : client@relais.demo / intervenant@relais.demo — mdp : password</p>
+
+      {/* Quick demo login buttons */}
+      <div className="mt-4 space-y-2">
+        <button
+          type="button"
+          onClick={() => { setEmail('intervenant@relais.demo'); setPassword('password'); }}
+          className="w-full text-xs bg-gray-100 text-gray-600 py-2 rounded hover:bg-gray-200 transition"
+        >
+          Remplir intervenant demo
+        </button>
+        <button
+          type="button"
+          onClick={() => { setEmail('client@relais.demo'); setPassword('password'); }}
+          className="w-full text-xs bg-gray-100 text-gray-600 py-2 rounded hover:bg-gray-200 transition"
+        >
+          Remplir client demo
+        </button>
+      </div>
     </div>
   );
 }

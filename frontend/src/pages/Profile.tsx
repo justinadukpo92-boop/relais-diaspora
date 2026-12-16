@@ -39,24 +39,24 @@ export default function Profile() {
   const statusLabel = user.status === 'active' ? 'Actif' : user.status === 'pending' ? 'En attente de validation' : user.status ?? '—';
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      <header className="bg-white border-b border-gray-100 p-4 flex items-center gap-3">
-        <Link to={homeForRole(user.role)} aria-label="Retour à l’accueil" className="text-gray-600">
-          <span className="material-symbols-outlined">arrow_back</span>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50 to-emerald-50 pb-24">
+      <header className="bg-gradient-to-r from-teal-600 via-emerald-600 to-green-600 text-white p-6 shadow-lg flex items-center gap-3">
+        <Link to={homeForRole(user.role)} className="text-white/90 hover:text-white" aria-label="Retour à l’accueil" >
+          <span className="material-symbols-outlined text-2xl">arrow_back</span>
         </Link>
-        <h1 className="text-xl font-bold text-gray-900">Mon profil</h1>
+        <h1 className="text-2xl font-bold">Mon profil</h1>
       </header>
 
       <main className="p-4 space-y-4">
-        <section className="bg-white p-5 rounded-xl border border-gray-100 text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-2xl font-bold">
+        <section className="bg-white p-6 rounded-2xl shadow-lg border border-white/50 text-center">
+          <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-teal-500 to-emerald-500 text-white flex items-center justify-center text-3xl font-bold shadow-md">
             {user.name.charAt(0).toUpperCase()}
           </div>
-          <h2 className="font-bold text-lg text-gray-900 mt-3">{user.name}</h2>
-          <p className="text-sm text-gray-500">{ROLE_LABELS[user.role]}</p>
+          <h2 className="font-bold text-xl text-gray-900 mt-4">{user.name}</h2>
+          <p className="text-sm text-gray-500 mt-1">{ROLE_LABELS[user.role]}</p>
         </section>
 
-        <section className="bg-white p-4 rounded-xl border border-gray-100 divide-y divide-gray-100">
+        <section className="bg-white p-5 rounded-2xl shadow-lg border border-white/50 divide-y divide-gray-100">
           <div className="py-3 first:pt-0">
             <p className="text-xs text-gray-500">Adresse e-mail</p>
             <p className="text-sm text-gray-900 mt-1">{user.email}</p>
@@ -71,7 +71,14 @@ export default function Profile() {
           </div>
         </section>
 
-        <Link to="/aide" className="block bg-white p-4 rounded-xl border border-gray-100 text-teal-700 font-medium">
+        {user.role === 'intervenant' && (
+          <Link to="/profits" className="block bg-gradient-to-r from-teal-600 to-emerald-600 text-white p-5 rounded-2xl font-medium flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition">
+            <span className="material-symbols-outlined">account_balance_wallet</span>
+            Voir mes revenus
+          </Link>
+        )}
+
+        <Link to="/aide" className="block bg-white p-5 rounded-2xl border border-white/50 text-teal-700 font-medium shadow-lg hover:shadow-xl transition">
           Consulter le guide d’utilisation
         </Link>
 
@@ -80,7 +87,7 @@ export default function Profile() {
           type="button"
           onClick={logout}
           disabled={busy}
-          className="w-full bg-white border border-red-200 text-red-700 font-semibold p-3 rounded-xl disabled:opacity-50"
+          className="w-full bg-white border border-red-200 text-red-700 font-semibold p-4 rounded-2xl shadow-lg hover:shadow-xl transition disabled:opacity-50"
         >
           {busy ? 'Déconnexion…' : 'Se déconnecter'}
         </button>
