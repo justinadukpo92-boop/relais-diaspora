@@ -7,7 +7,7 @@ use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RequestController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\AlertController;
-use App\Http\Controllers\Api\WebhookController;
+use App\Http\Controllers\Api\PspWebhookController;
 use App\Http\Controllers\Api\PspSimulatorController;
 use App\Http\Controllers\Api\DisputeController;
 use App\Http\Controllers\Api\CallController;
@@ -19,7 +19,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
-    Route::post('/webhooks/psp', [WebhookController::class, 'handle']);
+    Route::post('/webhooks/psp', [PspWebhookController::class, 'handle']);
 
     // --- Routes protégées ---
     Route::middleware('auth:sanctum')->group(function () {
@@ -53,6 +53,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/alerts/{alert}/handle', [AlertController::class, 'handle']);
 
         // Paiement
+        Route::post('/payments', [PaymentController::class, 'store']);
         Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm']);
         Route::post('/payments/{payment}/simulate-psp', [PspSimulatorController::class, 'initiate']);
 

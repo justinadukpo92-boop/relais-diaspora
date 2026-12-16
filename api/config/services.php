@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    'psp' => [
+        'webhook_secret' => env('PSP_WEBHOOK_SECRET', 'dev-secret-key'),
+        'simulate_url' => env('PSP_SIMULATE_URL', 'http://localhost:8080/api/v1/webhooks/psp'),
+    ],
+
+    'livekit' => [
+        'api_key' => env('LIVEKIT_API_KEY'),
+        'api_secret' => env('LIVEKIT_API_SECRET'),
+        'host' => env('LIVEKIT_HOST', 'localhost'),
+    ],
+
 ];

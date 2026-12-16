@@ -14,6 +14,44 @@ use Illuminate\Support\Facades\Hash;
 class PaymentController extends Controller
 {
     /**
+     * POST /api/v1/payments — initie le séquestre (J6).
+     * Réservé au client de la mission ; le montant doit égaler le prix figé
+     * de l'offre acceptée. initiated → awaiting_funds (approvisionné par le
+     * webhook PSP, jamais par le client directement).
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'mission_id' => ['required', 'integer', 'exists:missions,id'],
+            'amount_xof' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $mission = Mission::with('offer', 'request')->findOrFail($data['mission_id']);
+        abort_unless($mission->request->client_id === $user->id, 403, 'Seul le client peut payer la mission.');
+        abort_unless((int) $data['amount_xof'] === (int) $mission->offer->price_xof, 422, 'Le montant doit correspondre au prix de l\'offre acceptée.');
+
+        $payment = Payment::firstOrCreate(
+            ['mission_id' => $mission->id],
+            ['amount_xof' => $mission->offer->price_xof, 'status' => 'initiated'],
+        );
+
+        abort_unless($payment->status === 'initiated', 409, 'Le paiement est déjà initié.');
+
+        DB::transaction(function () use ($payment, $mission) {
+            $payment->update(['status' => 'awaiting_funds']);
+            PaymentEvent::create([
+                'payment_id' => $payment->id,
+                'type' => 'payment_initiated',
+                'payload' => ['mission_id' => $mission->id, 'amount_xof' => $payment->amount_xof],
+            ]);
+        });
+
+        return response()->json($payment->fresh(), 201);
+    }
+
+    /**
      * POST /api/v1/payments/{payment}/confirm
      * - Client : saisit le code de remise → mission confirmed, paiement payout_sent.
      * - Intervenant : confirme la réception des fonds → paiement closed.
