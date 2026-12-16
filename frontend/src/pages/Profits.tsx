@@ -66,6 +66,14 @@ export default function Profits() {
     notes: '',
   });
 
+  // Simulation de frais (0.5% pour mobile money, 1% pour virement)
+  const getFees = (amount: number, method: 'mobile_money' | 'bank_transfer') => {
+    const feeRate = method === 'mobile_money' ? 0.005 : 0.01;
+    return Math.round(amount * feeRate);
+  };
+
+  const netAmount = withdrawalForm.amount_xof - getFees(withdrawalForm.amount_xof, withdrawalForm.payment_method);
+
   useEffect(() => {
     if (!user) {
       navigate('/');
@@ -273,11 +281,46 @@ export default function Profits() {
                   </div>
                 ) : (
                   <form onSubmit={handleWithdrawal} className="space-y-4">
+                    {/* Simulation de retrait */}
+                    <div className="bg-gradient-to-r from-teal-50 to-emerald-50 rounded-xl p-4 border border-teal-100">
+                      <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                        <span className="material-symbols-outlined text-teal-600">calculate</span>
+                        Simulation de retrait
+                      </h3>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Solde disponible :</span>
+                          <span className="font-semibold text-gray-900">{formatXof(availableBalance)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Montant demandé :</span>
+                          <span className="font-semibold text-gray-900">{formatXof(withdrawalForm.amount_xof)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Frais ({withdrawalForm.payment_method === 'mobile_money' ? '0.5%' : '1%'}) :</span>
+                          <span className="font-semibold text-red-600">-{formatXof(getFees(withdrawalForm.amount_xof, withdrawalForm.payment_method))}</span>
+                        </div>
+                        <div className="border-t border-teal-200 pt-2 mt-2 flex justify-between">
+                          <span className="font-semibold text-gray-900">Montant net reçu :</span>
+                          <span className="font-bold text-teal-700">{formatXof(netAmount)}</span>
+                        </div>
+                      </div>
+                    </div>
+
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Solde disponible
+                        Montant à retirer (min. 1 000 XOF)
                       </label>
-                      <p className="text-2xl font-bold text-teal-700">{formatXof(availableBalance)}</p>
+                      <input
+                        type="number"
+                        min="1000"
+                        max={availableBalance}
+                        value={withdrawalForm.amount_xof || ''}
+                        onChange={(e) => setWithdrawalForm({ ...withdrawalForm, amount_xof: parseInt(e.target.value) || 0 })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        required
+                      />
+                      <p className="text-xs text-gray-500 mt-1">Montant maximum : {formatXof(availableBalance)}</p>
                     </div>
 
                     <div>
