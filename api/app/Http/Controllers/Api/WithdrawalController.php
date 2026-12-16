@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Mission;
 use App\Models\Payment;
+use App\Models\Review;
 use App\Models\Withdrawal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -42,8 +43,12 @@ class WithdrawalController extends Controller
             ->where('status', '!=', 'refunded')
             ->count();
 
-        // Note moyenne de l'utilisateur
-        $avgRating = $user->rating_avg ?? 0;
+        // Note moyenne de l'utilisateur (calculée depuis les reviews reçues)
+        $avgRating = Review::query()
+            ->whereHas('mission', function ($query) use ($user) {
+                $query->whereHas('offer', fn ($q) => $q->where('intervenant_id', $user->id));
+            })
+            ->avg('rating') ?? 0;
 
         return response()->json([
             'totalEarnings' => $totalEarnings,
