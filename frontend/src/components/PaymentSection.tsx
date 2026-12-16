@@ -74,11 +74,7 @@ export default function PaymentSection({ payment, amountXof, canInitiatePayment,
         <p className="text-xs text-gray-500">En attente du paiement du client.</p>
       )}
 
-      {canDispute && (
-        <p className="text-xs text-gray-500">
-          L'ouverture d'un litige sera disponible lorsque l'API de traitement sera intégrée.
-        </p>
-      )}
+
 
       {status === 'disputed' && (
         <p className="text-xs text-orange-700 bg-orange-50 border border-orange-200 rounded-lg p-2 mt-2">
