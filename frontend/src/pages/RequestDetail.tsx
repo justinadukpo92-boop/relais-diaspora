@@ -79,7 +79,6 @@ export default function RequestDetail() {
     );
   }
 
-  const pendingOffers = offers.filter((o) => o.status === 'pending');
   const isOwner = request.client_id === getUser()?.id;
 
   return (
