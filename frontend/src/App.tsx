@@ -16,6 +16,7 @@ const Aide = lazy(() => import('./pages/Aide'));
 const Missions = lazy(() => import('./pages/Missions'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Profits = lazy(() => import('./pages/Profits'));
+const DemoLogin = lazy(() => import('./pages/DemoLogin'));
 
 function OfflineBanner() {
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -62,6 +63,7 @@ function App() {
         <Route path="/missions" element={<Missions />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/profits" element={<Profits />} />
+        <Route path="/demo-login" element={<DemoLogin />} />
       </Routes>
       </Suspense>
     </BrowserRouter>
