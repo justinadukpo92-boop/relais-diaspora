@@ -19,6 +19,33 @@ interface ProfitItem {
   missionTitle: string;
 }
 
+interface WithdrawalFormData {
+  amount_xof: number;
+  payment_method: 'mobile_money' | 'bank_transfer';
+  payment_details: {
+    phone?: string;
+    bank_name?: string;
+    account_number?: string;
+  };
+  notes?: string;
+}
+
+interface ProfitSummary {
+  totalEarnings: number;
+  completedMissions: number;
+  pendingPayments: number;
+  avgRating: number;
+}
+
+interface ProfitItem {
+  id: number;
+  missionId: number;
+  amount: number;
+  status: 'pending' | 'paid' | 'disputed';
+  date: string;
+  missionTitle: string;
+}
+
 export default function Profits() {
   const navigate = useNavigate();
   const [user] = useState<User | null>(getUser);
@@ -27,32 +54,44 @@ export default function Profits() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Modal de retrait
+  const [showWithdrawalModal, setShowWithdrawalModal] = useState(false);
+  const [withdrawalLoading, setWithdrawalLoading] = useState(false);
+  const [withdrawalError, setWithdrawalError] = useState<string | null>(null);
+  const [withdrawalSuccess, setWithdrawalSuccess] = useState(false);
+  const [withdrawalForm, setWithdrawalForm] = useState<WithdrawalFormData>({
+    amount_xof: 0,
+    payment_method: 'mobile_money',
+    payment_details: { phone: '' },
+    notes: '',
+  });
+
   useEffect(() => {
     if (!user) {
       navigate('/');
       return;
     }
 
-    // TODO: Remplacer par vrai appel API quand le back-end est prêt
-    // api<ProfitSummary>('/profits/summary').then(setSummary)
-    // api<ProfitItem[]>('/profits').then(setProfits)
+    const fetchData = async () => {
+      try {
+        const [summaryData, profitsData] = await Promise.all([
+          api<ProfitSummary>('/profits/summary'),
+          api<ProfitItem[]>('/profits'),
+        ]);
+        setSummary(summaryData);
+        setProfits(profitsData);
+      } catch (err) {
+        if (err instanceof ApiError) {
+          setError(err.message);
+        } else {
+          setError('Erreur lors du chargement des données');
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    // Données simulées pour le moment
-    setSummary({
-      totalEarnings: 150000,
-      completedMissions: 12,
-      pendingPayments: 2,
-      avgRating: 4.5,
-    });
-
-    setProfits([
-      { id: 1, missionId: 101, amount: 12000, status: 'paid', date: '2026-12-10', missionTitle: 'Livraison colis' },
-      { id: 2, missionId: 102, amount: 8500, status: 'paid', date: '2026-12-08', missionTitle: 'Démarche administrative' },
-      { id: 3, missionId: 103, amount: 15000, status: 'pending', date: '2026-12-05', missionTitle: 'Réparation téléphone' },
-      { id: 4, missionId: 104, amount: 20000, status: 'pending', date: '2026-12-03', missionTitle: 'Achat médicaments' },
-    ]);
-
-    setLoading(false);
+    fetchData();
   }, [navigate, user]);
 
   const formatXof = (amount: number) => {
@@ -80,6 +119,40 @@ export default function Profits() {
       default: return status;
     }
   };
+
+  const handleWithdrawal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setWithdrawalLoading(true);
+    setWithdrawalError(null);
+
+    try {
+      await api('/withdrawals', {
+        method: 'POST',
+        body: JSON.stringify(withdrawalForm),
+      });
+      setWithdrawalSuccess(true);
+      setTimeout(() => {
+        setShowWithdrawalModal(false);
+        setWithdrawalSuccess(false);
+        setWithdrawalForm({
+          amount_xof: 0,
+          payment_method: 'mobile_money',
+          payment_details: { phone: '' },
+          notes: '',
+        });
+      }, 2000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setWithdrawalError(err.message);
+      } else {
+        setWithdrawalError('Erreur lors de la demande de retrait');
+      }
+    } finally {
+      setWithdrawalLoading(false);
+    }
+  };
+
+  const availableBalance = summary?.totalEarnings ?? 0;
 
   if (!user) return null;
 
@@ -168,10 +241,172 @@ export default function Profits() {
         </section>
 
         {/* Bouton retrait */}
-        <button className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-semibold p-4 rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
+        <button
+          onClick={() => setShowWithdrawalModal(true)}
+          disabled={!summary || summary.totalEarnings < 1000}
+          className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-semibold p-4 rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
           <span className="material-symbols-outlined">payments</span>
           Demander un retrait
         </button>
+
+        {/* Modal de retrait */}
+        {showWithdrawalModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-gray-900">Demander un retrait</h2>
+                  <button
+                    onClick={() => setShowWithdrawalModal(false)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    <span className="material-symbols-outlined">close</span>
+                  </button>
+                </div>
+
+                {withdrawalSuccess ? (
+                  <div className="text-center py-8">
+                    <span className="material-symbols-outlined text-6xl text-green-500">check_circle</span>
+                    <p className="text-gray-900 font-semibold mt-4">Demande de retrait envoyée !</p>
+                    <p className="text-gray-500 text-sm mt-2">Votre demande sera traitée sous 24-48h.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleWithdrawal} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Solde disponible
+                      </label>
+                      <p className="text-2xl font-bold text-teal-700">{formatXof(availableBalance)}</p>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Montant à retirer (min. 1 000 XOF)
+                      </label>
+                      <input
+                        type="number"
+                        min="1000"
+                        max={availableBalance}
+                        value={withdrawalForm.amount_xof || ''}
+                        onChange={(e) => setWithdrawalForm({ ...withdrawalForm, amount_xof: parseInt(e.target.value) || 0 })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Méthode de paiement
+                      </label>
+                      <select
+                        value={withdrawalForm.payment_method}
+                        onChange={(e) => setWithdrawalForm({
+                          ...withdrawalForm,
+                          payment_method: e.target.value as 'mobile_money' | 'bank_transfer',
+                          payment_details: e.target.value === 'mobile_money' ? { phone: '' } : { bank_name: '', account_number: '' },
+                        })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      >
+                        <option value="mobile_money">Mobile Money</option>
+                        <option value="bank_transfer">Virement bancaire</option>
+                      </select>
+                    </div>
+
+                    {withdrawalForm.payment_method === 'mobile_money' && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Numéro de téléphone
+                        </label>
+                        <input
+                          type="tel"
+                          value={withdrawalForm.payment_details.phone || ''}
+                          onChange={(e) => setWithdrawalForm({
+                            ...withdrawalForm,
+                            payment_details: { ...withdrawalForm.payment_details, phone: e.target.value },
+                          })}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                          placeholder="+225 07 00 00 00 00"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {withdrawalForm.payment_method === 'bank_transfer' && (
+                      <>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Nom de la banque
+                          </label>
+                          <input
+                            type="text"
+                            value={withdrawalForm.payment_details.bank_name || ''}
+                            onChange={(e) => setWithdrawalForm({
+                              ...withdrawalForm,
+                              payment_details: { ...withdrawalForm.payment_details, bank_name: e.target.value },
+                            })}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Numéro de compte
+                          </label>
+                          <input
+                            type="text"
+                            value={withdrawalForm.payment_details.account_number || ''}
+                            onChange={(e) => setWithdrawalForm({
+                              ...withdrawalForm,
+                              payment_details: { ...withdrawalForm.payment_details, account_number: e.target.value },
+                            })}
+                            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                            required
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Notes (optionnel)
+                      </label>
+                      <textarea
+                        value={withdrawalForm.notes || ''}
+                        onChange={(e) => setWithdrawalForm({ ...withdrawalForm, notes: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        rows={3}
+                        placeholder="Informations supplémentaires..."
+                      />
+                    </div>
+
+                    {withdrawalError && (
+                      <p className="text-sm text-red-600">{withdrawalError}</p>
+                    )}
+
+                    <div className="flex gap-3 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setShowWithdrawalModal(false)}
+                        className="flex-1 px-4 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition"
+                        disabled={withdrawalLoading}
+                      >
+                        Annuler
+                      </button>
+                      <button
+                        type="submit"
+                        className="flex-1 px-4 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-semibold rounded-xl hover:shadow-lg transition disabled:opacity-50"
+                        disabled={withdrawalLoading || withdrawalForm.amount_xof < 1000}
+                      >
+                        {withdrawalLoading ? 'Envoi...' : 'Envoyer'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </main>
 
       <BottomNavigation role={user.role} active="profits" />

@@ -10,7 +10,8 @@ use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\PspSimulatorController;
 use App\Http\Controllers\Api\DisputeController;
-use App\Http\Controllers\Api\CallController; // <-- Nouvel import
+use App\Http\Controllers\Api\CallController;
+use App\Http\Controllers\Api\WithdrawalController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -59,5 +60,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/payments/{payment}/disputes', [DisputeController::class, 'store']);
         Route::get('/disputes', [DisputeController::class, 'index']);
         Route::post('/disputes/{dispute}/resolve', [DisputeController::class, 'resolve']);
+
+        // Revenus et Retraits
+        Route::get('/profits/summary', [WithdrawalController::class, 'summary']);
+        Route::get('/profits', [WithdrawalController::class, 'profits']);
+        Route::post('/withdrawals', [WithdrawalController::class, 'store']);
+        Route::get('/withdrawals', [WithdrawalController::class, 'index']);
     });
 });
