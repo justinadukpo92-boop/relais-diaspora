@@ -11,12 +11,15 @@ interface Props {
 /**
  * Section paiement — J6 front.
  * - POST /payments/{id}/simulate-psp : simuler le paiement du séquestre
+ * - POST /payments/{id}/disputes : ouvrir un litige
  * Les webhooks PSP sont backend (binome) — le statut se rafraichit par polling parent.
  */
 export default function PaymentSection({ payment, amountXof, canInitiatePayment, onRefresh }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [showDisputeForm, setShowDisputeForm] = useState(false);
+  const [disputeReason, setDisputeReason] = useState('');
 
   const status = payment?.status ?? 'none';
   const statusLabel = PAYMENT_STATUS_LABELS[status] ?? status;
@@ -30,6 +33,26 @@ export default function PaymentSection({ payment, amountXof, canInitiatePayment,
     try {
       await api(`/payments/${payment.id}/simulate-psp`, { method: 'POST' });
       setNotice('Paiement simulé — actualisation du statut du séquestre.');
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Erreur réseau.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openDispute = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!payment || !disputeReason.trim()) return;
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      await api(`/payments/${payment.id}/disputes`, {
+        method: 'POST',
+        body: { reason: disputeReason.trim() },
+      });
+      setNotice('Litige ouvert avec succès — actualisation du statut.');
+      setShowDisputeForm(false);
+      setDisputeReason('');
       onRefresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Erreur réseau.');
@@ -74,7 +97,44 @@ export default function PaymentSection({ payment, amountXof, canInitiatePayment,
         <p className="text-xs text-gray-500">En attente du paiement du client.</p>
       )}
 
+      {canDispute && !showDisputeForm && (
+        <button
+          onClick={() => setShowDisputeForm(true)}
+          disabled={busy}
+          className="w-full mt-3 bg-orange-600 text-white font-semibold py-2 rounded-lg hover:bg-orange-700 disabled:opacity-50"
+        >
+          Ouvrir un litige
+        </button>
+      )}
 
+      {showDisputeForm && (
+        <form onSubmit={openDispute} className="mt-3 space-y-2">
+          <textarea
+            value={disputeReason}
+            onChange={(e) => setDisputeReason(e.target.value)}
+            placeholder="Décrivez le motif du litige..."
+            required
+            rows={3}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+          />
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={busy || !disputeReason.trim()}
+              className="flex-1 bg-orange-600 text-white font-semibold py-2 rounded-lg hover:bg-orange-700 disabled:opacity-50"
+            >
+              {busy ? 'Envoi…' : 'Envoyer'}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setShowDisputeForm(false); setDisputeReason(''); }}
+              className="px-4 border border-gray-300 rounded-lg text-sm"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      )}
 
       {status === 'disputed' && (
         <p className="text-xs text-orange-700 bg-orange-50 border border-orange-200 rounded-lg p-2 mt-2">
