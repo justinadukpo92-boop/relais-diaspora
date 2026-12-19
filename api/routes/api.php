@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MissionController;
 use App\Http\Controllers\Api\OfferController;
@@ -67,5 +68,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/profits', [WithdrawalController::class, 'profits']);
         Route::post('/withdrawals', [WithdrawalController::class, 'store']);
         Route::get('/withdrawals', [WithdrawalController::class, 'index']);
+
+        // Admin / Responsable (F13)
+        Route::get('/admin/disputes', [AdminController::class, 'disputes']);
+        Route::get('/admin/intervenants', [AdminController::class, 'intervenants']);
+        Route::post('/admin/intervenants/{id}/validate', [AdminController::class, 'validateIntervenant']);
     });
 });
